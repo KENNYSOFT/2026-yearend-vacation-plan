@@ -1,0 +1,19 @@
+{
+  "name": "2026 연말 여행 계획",
+  "short_name": "여행 계획",
+  "description": "테마마다 항공권 후보를 모으고 총액을 비교한다",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e1217",
+  "theme_color": "#2456d3",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

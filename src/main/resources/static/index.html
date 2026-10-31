@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2456d3">
 <title>2026 연말 여행 계획</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
 <style>
   :root {
     --bg: #f5f6f8;
@@ -102,6 +105,7 @@
   .badge.accent { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
   .notice { margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius); font-size: 14px; }
   .notice.bad { background: var(--bad-soft); color: var(--bad); }
+  .notice.warn { background: var(--warn-soft); color: var(--warn); }
   .notice-actions { display: flex; gap: 8px; margin-top: 8px; }
 
   .summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px 24px; }
@@ -272,6 +276,47 @@ const ui = {
   saveError: null,
   loadProblem: null,
   linkNotes: {},
+};
+
+/** 서버와 맞춘 상태를 담는 localStorage 키. 서버에 올리지 못한 변경이 있다는 것을 다시 열어도 알 수 있게 한다. */
+const SYNC_KEY = `${STORAGE_KEY}-sync`;
+
+/** 고친 뒤 이만큼 더 고치지 않으면 서버에 올린다. 글자를 칠 때마다 올리지 않기 위해서다. */
+const PUSH_DELAY_MS = 800;
+
+/** 서버 저장이 실패하면 이 간격으로 다시 시도한다. 끝까지 가면 마지막 간격을 계속 쓴다. */
+const RETRY_DELAYS_MS = [3000, 10000, 30000, 60000];
+
+/** 화면을 띄워 둔 동안 다른 기기가 저장했는지 확인하는 간격 */
+const PULL_INTERVAL_MS = 60000;
+
+/** 서버가 이 시간 안에 답하지 않으면 실패로 보고 나중에 다시 시도한다. 요청은 하나씩 나가므로 멈춘 요청이 뒤를 막지 않게 한다. */
+const REQUEST_TIMEOUT_MS = 20000;
+
+/**
+ * 서버 동기화 상태.
+ * <p>
+ * 파일로 열었거나 서버 API 가 없으면 mode 가 'local' 이고 브라우저 저장만 쓴다. revision 은 지금
+ * 화면의 내용이 기대고 있는 서버 버전이고, dirty 는 서버에 아직 올리지 못한 변경이 있는지다.
+ * <p>
+ * 계획은 누구나 볼 수 있고 서버 저장만 로그인이 필요하다. 로그인 전에 고친 내용은 브라우저에만
+ * 남겨 두었다가 로그인하면 올린다.
+ */
+const sync = {
+  mode: 'local',
+  revision: 0,
+  dirty: false,
+  changeSeq: 0,
+  inFlight: false,
+  pushAgain: false,
+  pushTimer: null,
+  failures: 0,
+  error: null,
+  conflict: null,
+  syncedAt: null,
+  watching: false,
+  // 서버에 물어보기 전에는 모른다(null). 서버에 닿지 못한 채 열었을 때 로그인 안내 대신 연결 문제를 보여 준다.
+  loggedIn: null,
 };
 
 /** 맨 아래 초기화에서 읽는다. 위에서 읽으면 아래의 const 가 아직 정해지지 않아 읽기가 실패한다. */
@@ -456,7 +501,8 @@ function loadState() {
   }
 }
 
-function save() {
+/** 브라우저 저장소에 쓴다. 서버에 붙어 있어도 먼저 여기에 남겨, 연결이 끊겨도 고친 내용을 잃지 않는다. */
+function writeLocal() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     ui.saveError = null;
@@ -467,6 +513,12 @@ function save() {
   paintSaveStatus();
 }
 
+/** 사용자가 고친 내용을 저장한다. 서버에 붙어 있으면 잠시 뒤 서버에도 올린다. */
+function save() {
+  writeLocal();
+  markDirty();
+}
+
 function commit() {
   save();
   queueRender();
@@ -474,6 +526,317 @@ function commit() {
 
 function errorText(e) {
   return e && e.message ? e.message : String(e);
+}
+
+/* ---------- 서버 동기화 ---------- */
+
+function loadSyncMeta() {
+  try {
+    const meta = JSON.parse(localStorage.getItem(SYNC_KEY) || 'null');
+    if (!meta || typeof meta !== 'object') return;
+    sync.mode = meta.mode === 'server' ? 'server' : 'local';
+    sync.revision = Number.isFinite(meta.revision) ? meta.revision : 0;
+    sync.dirty = !!meta.dirty;
+  } catch (ignored) {
+    // 읽지 못하면 처음 여는 기기처럼 서버 내용을 받는다
+  }
+}
+
+function persistSync() {
+  try {
+    localStorage.setItem(SYNC_KEY, JSON.stringify({ mode: sync.mode, revision: sync.revision, dirty: sync.dirty }));
+  } catch (ignored) {
+    // 브라우저 저장 실패는 writeLocal 이 이미 화면에 알린다
+  }
+}
+
+/**
+ * 고쳤다는 것을 남긴다. 서버 연결을 확인하기 전에도 남겨야, 그 사이 고친 내용을 서버의 옛 내용으로
+ * 덮지 않고 충돌로 물어볼 수 있다.
+ */
+function markDirty() {
+  sync.dirty = true;
+  sync.changeSeq += 1;
+  persistSync();
+  requestPush(PUSH_DELAY_MS);
+}
+
+/** Spring Security 가 내려준 CSRF 쿠키를 헤더로 돌려준다. 토큰이 바뀔 수 있어 보낼 때마다 읽는다. */
+function csrfHeader() {
+  const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+  return match ? { 'X-XSRF-TOKEN': decodeURIComponent(match[1]) } : {};
+}
+
+/** Web Locks 를 쓰지 못하는 브라우저에서 이 화면의 요청을 줄 세운다. */
+let serverQueue = Promise.resolve();
+
+/**
+ * 서버에 요청을 보낸다. 같은 브라우저의 다른 탭까지 포함해 한 번에 하나씩만 보낸다.
+ * <p>
+ * 세션이 끊긴 뒤 로그인 유지 쿠키만 가진 요청이 동시에 둘 이상 가면, 한 요청이 새 쿠키를 받는 사이 다른 요청이 옛
+ * 쿠키를 내밀어 Spring Security 가 쿠키 탈취로 판단하고 모든 기기의 로그인 유지를 지운다. 하나씩 보내면 뒤 요청은 앞
+ * 요청이 받아 온 새 세션으로 나간다. 기다리는 사이 CSRF 토큰도 바뀔 수 있어 보내는 순간에 읽는다.
+ */
+function serverFetch(url, options = {}) {
+  const send = () => {
+    const unsafe = options.method && options.method !== 'GET';
+    const headers = Object.assign({}, options.headers, unsafe ? csrfHeader() : {});
+    const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(REQUEST_TIMEOUT_MS) : undefined;
+    return fetch(url, Object.assign({}, options, { credentials: 'same-origin', headers, signal }));
+  };
+  if (navigator.locks) return navigator.locks.request('trip-plan-server', send);
+  const run = serverQueue.then(send);
+  serverQueue = run.catch(() => null);
+  return run;
+}
+
+function goLogin() {
+  location.href = '/login.html';
+}
+
+/** 서버의 계획을 받는다. 로그인하지 않아도 받을 수 있다. 서버 API 가 없는 곳(정적 파일 서버)이면 null 이다. */
+async function fetchPlan() {
+  let response;
+  try {
+    response = await serverFetch('/api/plan', { headers: { Accept: 'application/json' } });
+  } catch (e) {
+    throw new Error('서버에 연결하지 못했습니다');
+  }
+  const type = response.headers.get('Content-Type') || '';
+  if (response.status === 404 || !type.includes('application/json')) return null;
+  if (!response.ok) throw new Error(`서버가 응답하지 않았습니다(HTTP ${response.status})`);
+  return response.json();
+}
+
+/** 로그인했는지 묻는다. 알 수 없으면 로그인하지 않은 것으로 본다. 그래도 고친 내용은 브라우저에 남는다. */
+async function fetchLoggedIn() {
+  try {
+    const response = await serverFetch('/api/me', { headers: { Accept: 'application/json' } });
+    if (!response.ok) return false;
+    const me = await response.json();
+    return !!me.loggedIn;
+  } catch (ignored) {
+    return false;
+  }
+}
+
+/** 처음 열 때 서버에 붙어 있는지 보고, 서버 내용과 이 기기의 내용을 맞춘다. 파일로 열면 하지 않는다. */
+async function connectServer() {
+  if (location.protocol === 'file:') return;
+  let server;
+  try {
+    server = await fetchPlan();
+  } catch (e) {
+    // 전에 서버에 붙어 있던 기기면 오프라인으로 보고, 다시 연결되면 맞춘다
+    if (sync.mode !== 'server') return;
+    sync.error = errorText(e);
+    startServerWatch();
+    paintSaveStatus();
+    return;
+  }
+  if (server == null) {
+    sync.mode = 'local';
+    persistSync();
+    paintSaveStatus();
+    return;
+  }
+  sync.mode = 'server';
+  sync.loggedIn = await fetchLoggedIn();
+  persistSync();
+  startServerWatch();
+  reconcile(server);
+  queueRender();
+}
+
+function reconcile(server) {
+  if (server.revision === 0) {
+    // 서버에 아직 계획이 없다. 이 기기의 내용으로 시작한다 (로그인한 뒤에 올라간다).
+    sync.revision = 0;
+    markDirty();
+    return;
+  }
+  if (!sync.dirty) {
+    adoptServer(server);
+    return;
+  }
+  // 이 기기에 올리지 못한 변경이 있다. 그 사이 서버가 바뀌었으면 어느 쪽을 남길지 묻는다.
+  if (sync.revision === server.revision) requestPush(0);
+  else showConflict(server);
+}
+
+/** 서버 내용으로 화면을 바꾼다. 이 기기에 올리지 못한 변경이 없을 때나 사용자가 고른 경우에만 부른다. */
+function adoptServer(server) {
+  let next;
+  try {
+    next = normalizeState(server.data);
+  } catch (e) {
+    sync.error = `서버의 계획을 읽지 못했습니다(${errorText(e)})`;
+    paintSaveStatus();
+    return;
+  }
+  // 보는 탭은 기기마다 따로 둔다. 다른 기기가 저장할 때 보고 있던 탭으로 이 화면이 넘어가지 않게 한다.
+  if (next.themes.some((t) => t.id === state.activeThemeId)) next.activeThemeId = state.activeThemeId;
+  state = next;
+  sync.revision = server.revision;
+  sync.dirty = false;
+  sync.conflict = null;
+  sync.error = null;
+  sync.failures = 0;
+  sync.syncedAt = server.updatedAt ? new Date(server.updatedAt) : null;
+  const editing = ui.editingTicketId;
+  if (editing && !state.themes.some((t) => t.tickets.some((k) => k.id === editing))) ui.editingTicketId = null;
+  writeLocal();
+  persistSync();
+  queueRender();
+}
+
+/** 올릴 수 있으면 delay 뒤에 서버에 올린다. 로그인 전이거나 충돌을 고르기 전이면 브라우저에만 남겨 둔다. */
+function requestPush(delay) {
+  if (sync.mode !== 'server' || sync.conflict || !sync.dirty || !sync.loggedIn) {
+    paintSaveStatus();
+    return;
+  }
+  clearTimeout(sync.pushTimer);
+  sync.pushTimer = setTimeout(pushNow, delay);
+}
+
+/** 지금 내용을 서버에 올린다. 올리는 사이에 또 고쳤으면 끝난 뒤 한 번 더 올린다. */
+async function pushNow() {
+  if (sync.mode !== 'server' || sync.conflict || !sync.dirty || !sync.loggedIn) return;
+  if (sync.inFlight) {
+    sync.pushAgain = true;
+    return;
+  }
+  clearTimeout(sync.pushTimer);
+  sync.inFlight = true;
+  const sentSeq = sync.changeSeq;
+  paintSaveStatus();
+  let response;
+  try {
+    response = await serverFetch('/api/plan', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ revision: sync.revision, data: state }),
+    });
+  } catch (e) {
+    sync.inFlight = false;
+    pushFailed('서버에 연결하지 못했습니다');
+    return;
+  }
+  sync.inFlight = false;
+  if (response.status === 401) {
+    // 세션이 끊겼다. 다른 화면으로 넘기지 않는다 - 고친 내용은 브라우저에 남아 있고 로그인하면 올린다.
+    sync.loggedIn = false;
+    paintSaveStatus();
+    queueRender();
+    return;
+  }
+  if (response.status === 409) {
+    const current = await response.json().catch(() => null);
+    if (current) showConflict(current);
+    else pushFailed('서버의 지금 내용을 읽지 못했습니다');
+    return;
+  }
+  if (response.status === 403) {
+    // CSRF 토큰이 바뀌었을 수 있다. 계획을 한 번 받아 새 토큰 쿠키를 받아 두고 다음 시도에 쓴다.
+    await serverFetch('/api/plan').catch(() => null);
+  }
+  if (!response.ok) {
+    pushFailed(`서버가 저장하지 않았습니다(HTTP ${response.status})`);
+    return;
+  }
+  const saved = await response.json();
+  sync.revision = saved.revision;
+  sync.syncedAt = saved.updatedAt ? new Date(saved.updatedAt) : new Date();
+  sync.failures = 0;
+  sync.error = null;
+  if (sync.changeSeq === sentSeq) sync.dirty = false;
+  persistSync();
+  paintSaveStatus();
+  if (sync.dirty || sync.pushAgain) {
+    sync.pushAgain = false;
+    requestPush(0);
+  }
+}
+
+function pushFailed(message) {
+  sync.failures += 1;
+  sync.error = message;
+  paintSaveStatus();
+  requestPush(RETRY_DELAYS_MS[Math.min(sync.failures, RETRY_DELAYS_MS.length) - 1]);
+}
+
+/** 다른 기기가 먼저 저장했다. 어느 쪽을 남길지 고를 때까지 서버에 올리지 않는다. */
+function showConflict(server) {
+  clearTimeout(sync.pushTimer);
+  sync.conflict = server;
+  paintSaveStatus();
+  queueRender();
+}
+
+/** 다른 기기가 저장한 것을 받아 온다. 화면을 다시 볼 때, 다시 연결됐을 때, 그리고 주기적으로 부른다. */
+async function refreshFromServer() {
+  if (sync.mode !== 'server' || sync.inFlight || sync.conflict) return;
+  let server;
+  let loggedIn;
+  try {
+    [server, loggedIn] = await Promise.all([fetchPlan(), fetchLoggedIn()]);
+  } catch (ignored) {
+    return;
+  }
+  if (loggedIn !== sync.loggedIn) {
+    sync.loggedIn = loggedIn;
+    queueRender();
+  }
+  if (!server || sync.inFlight || sync.conflict) return;
+  if (!sync.dirty && sync.error) {
+    // 다시 연결됐다. 아래에서 서버 내용을 받거나, 이미 같으면 그대로 맞춰진 것이다.
+    sync.error = null;
+    paintSaveStatus();
+  }
+  if (sync.dirty) {
+    // 이 기기에 올리지 못한 변경이 있다. 그 사이 서버가 바뀌었으면 묻고, 아니면 올린다.
+    if (server.revision !== sync.revision) showConflict(server);
+    else requestPush(0);
+    return;
+  }
+  if (server.revision === sync.revision) return;
+  if (server.revision === 0) {
+    // 서버의 계획이 사라졌다. 이 기기의 내용으로 다시 만든다 (로그인한 뒤에 올라간다).
+    sync.revision = 0;
+    markDirty();
+    return;
+  }
+  adoptServer(server);
+}
+
+function startServerWatch() {
+  if (sync.watching) return;
+  sync.watching = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshFromServer();
+  });
+  window.addEventListener('focus', refreshFromServer);
+  window.addEventListener('online', () => {
+    sync.failures = 0;
+    refreshFromServer();
+  });
+  setInterval(() => {
+    if (document.visibilityState === 'visible') refreshFromServer();
+  }, PULL_INTERVAL_MS);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => null);
+  }
+}
+
+/** 로그아웃해도 계획은 계속 보이고, 브라우저에 남은 내용(올리지 못한 변경 포함)도 지우지 않는다. */
+async function logout() {
+  try {
+    await serverFetch('/logout', { method: 'POST' });
+  } catch (ignored) {
+    // 서버에 닿지 않아도 화면은 다시 연다
+  }
+  location.reload();
 }
 
 /* ---------- 계산 ---------- */
@@ -797,13 +1160,64 @@ function isEmptyTicket(t) {
 
 function saveStatusHtml() {
   if (ui.saveError) return '<span class="save-status bad">저장 실패</span>';
+  if (sync.mode === 'server') return serverStatusHtml();
   if (ui.savedAt) return `<span class="save-status">자동 저장됨 ${ui.savedAt.toLocaleTimeString('ko-KR')}</span>`;
   return '<span class="save-status">이 브라우저에 자동 저장</span>';
 }
 
+function serverStatusHtml() {
+  if (sync.conflict) return '<span class="save-status bad">충돌 확인 필요</span>';
+  if (sync.dirty && sync.loggedIn === false) return '<span class="save-status bad">로그인하면 서버에 저장</span>';
+  if (sync.inFlight) return '<span class="save-status">서버에 저장 중</span>';
+  if (sync.dirty && sync.error) return '<span class="save-status bad">서버 저장 대기</span>';
+  if (sync.dirty) return '<span class="save-status">서버에 저장 예정</span>';
+  if (sync.error) return '<span class="save-status bad">서버 확인 필요</span>';
+  if (sync.syncedAt) return `<span class="save-status">서버에 저장됨 ${sync.syncedAt.toLocaleTimeString('ko-KR')}</span>`;
+  return '<span class="save-status">서버와 맞춤</span>';
+}
+
 function saveBannerHtml() {
-  if (!ui.saveError) return '';
-  return `<div class="notice bad">브라우저에 저장하지 못했습니다(${h(ui.saveError)}). 지금 내용을 잃지 않으려면 JSON 내보내기로 파일을 받아 두세요.</div>`;
+  const notices = [];
+  if (ui.saveError) {
+    notices.push(`<div class="notice bad">브라우저에 저장하지 못했습니다(${h(ui.saveError)}). 지금 내용을 잃지 않으려면 JSON 내보내기로 파일을 받아 두세요.</div>`);
+  }
+  if (sync.conflict) {
+    notices.push(conflictHtml(sync.conflict));
+  } else if (sync.mode === 'server' && sync.dirty && sync.loggedIn === false) {
+    notices.push(`
+      <div class="notice warn">
+        고친 내용은 이 브라우저에 남아 있어 새로 고쳐도 사라지지 않습니다. 서버에 저장하려면 로그인하세요.
+        <div class="notice-actions"><button type="button" class="btn small" data-action="login">로그인</button></div>
+      </div>`);
+  } else if (sync.mode === 'server' && sync.dirty && sync.error) {
+    notices.push(`<div class="notice warn">서버에 저장하지 못했습니다(${h(sync.error)}). 고친 내용은 이 기기에 남아 있고, 연결되면 다시 올립니다.</div>`);
+  } else if (sync.mode === 'server' && sync.error) {
+    notices.push(`<div class="notice warn">서버와 맞추지 못했습니다(${h(sync.error)}). 지금 보이는 것은 이 브라우저에 남아 있던 내용이고, 서버 내용을 다시 받을 수 있으면 맞춥니다.</div>`);
+  }
+  return notices.join('');
+}
+
+function sessionButtonHtml() {
+  if (sync.mode !== 'server' || sync.loggedIn == null) return '';
+  return sync.loggedIn
+    ? '<button type="button" class="btn" data-action="logout" data-fk="a:logout">로그아웃</button>'
+    : '<button type="button" class="btn" data-action="login" data-fk="a:login">로그인</button>';
+}
+
+function conflictHtml(server) {
+  const when = server.updatedAt ? new Date(server.updatedAt).toLocaleString('ko-KR') : '';
+  const text = server.revision === 0
+    ? '서버에 저장된 계획이 없어 이 화면의 변경을 올리지 않았습니다. 이 화면의 내용으로 서버에 다시 저장할 수 있습니다.'
+    : `다른 기기에서 먼저 저장한 내용(${h(when)})이 있어 이 화면의 변경을 서버에 올리지 않았습니다. 어느 쪽을 남길지 골라 주세요.`;
+  return `
+    <div class="notice bad">
+      ${text}
+      <div class="notice-actions">
+        ${server.revision === 0 ? '' : '<button type="button" class="btn small" data-action="conflict-server">서버 내용 불러오기</button>'}
+        <button type="button" class="btn small" data-action="conflict-local">이 화면 내용으로 덮어쓰기</button>
+        <button type="button" class="btn small" data-action="export">이 화면 내용 JSON 으로 받기</button>
+      </div>
+    </div>`;
 }
 
 /** 입력할 때마다 저장하므로, 저장 상태는 전체를 다시 그리지 않고 그 자리만 고친다. */
@@ -829,6 +1243,7 @@ function renderApp() {
           <button type="button" class="btn" data-action="export" data-fk="a:export">JSON 내보내기</button>
           <button type="button" class="btn" data-action="import" data-fk="a:import">JSON 불러오기</button>
           <button type="button" class="btn${ui.settingsOpen ? ' on' : ''}" data-action="toggle-settings" data-fk="a:settings" aria-expanded="${ui.settingsOpen}">설정</button>
+          ${sessionButtonHtml()}
         </div>
       </div>
       <nav class="wrap tabs" role="tablist" aria-label="여행 테마">
@@ -1293,16 +1708,21 @@ function deleteLeg(th, legId) {
   commit();
 }
 
-/** 편집을 닫는다. 아무것도 적지 않은 새 후보는 지운다. */
+/** 편집을 닫는다. 아무것도 적지 않은 새 후보는 지우고, 지웠으면 true 를 돌려준다. */
 function closeEditing() {
   const id = ui.editingTicketId;
   ui.editingTicketId = null;
-  if (!id) return;
+  if (!id) return false;
   delete ui.linkNotes[id];
+  let removed = false;
   state.themes.forEach((th) => {
     const t = th.tickets.find((k) => k.id === id);
-    if (t && isEmptyTicket(t)) th.tickets = th.tickets.filter((k) => k !== t);
+    if (t && isEmptyTicket(t)) {
+      th.tickets = th.tickets.filter((k) => k !== t);
+      removed = true;
+    }
   });
+  return removed;
 }
 
 function stamp() {
@@ -1328,11 +1748,15 @@ function onClick(e) {
   const th = getTheme();
   const id = el.dataset.id;
   switch (el.dataset.action) {
-    case 'tab':
-      closeEditing();
+    case 'tab': {
+      // 보는 탭을 바꾼 것은 고친 것이 아니다. 이 브라우저에만 남기고 서버에는 올리지 않는다.
+      const removed = closeEditing();
       state.activeThemeId = id;
-      commit();
+      if (removed) save();
+      else writeLocal();
+      queueRender();
       break;
+    }
     case 'toggle-settings':
       ui.settingsOpen = !ui.settingsOpen;
       queueRender();
@@ -1365,14 +1789,15 @@ function onClick(e) {
       break;
     }
     case 'edit-ticket':
-      closeEditing();
+      // 편집 창을 여닫는 것만으로는 고친 것이 아니다. 빈 새 후보를 지웠을 때만 저장한다.
+      if (closeEditing()) save();
       ui.editingTicketId = id;
       ui.focusFk = `t:${id}:airline`;
-      commit();
+      queueRender();
       break;
     case 'done-ticket':
-      closeEditing();
-      commit();
+      if (closeEditing()) save();
+      queueRender();
       break;
     case 'del-ticket': {
       const t = th.tickets.find((k) => k.id === id);
@@ -1411,6 +1836,27 @@ function onClick(e) {
     case 'dismiss-load-problem':
       ui.loadProblem = null;
       queueRender();
+      break;
+    case 'conflict-server':
+      if (!sync.conflict) return;
+      if (!confirm('이 화면에서 고친 내용은 사라지고 서버 내용으로 바뀝니다. 필요하면 취소하고 먼저 JSON 으로 받아 두세요. 계속할까요?')) return;
+      adoptServer(sync.conflict);
+      break;
+    case 'conflict-local':
+      if (!sync.conflict) return;
+      // 서버의 지금 버전 위에 이 화면의 내용을 올린다. 로그인 전이면 로그인한 뒤에 올라간다.
+      sync.revision = sync.conflict.revision;
+      sync.conflict = null;
+      sync.dirty = true;
+      persistSync();
+      requestPush(0);
+      queueRender();
+      break;
+    case 'login':
+      goLogin();
+      break;
+    case 'logout':
+      logout();
       break;
     default:
       break;
@@ -1454,6 +1900,11 @@ function onImportFile() {
 
 /** 같은 페이지를 다른 탭에서도 열어 두면, 그 탭에서 저장한 내용으로 맞춘다. */
 function onStorage(e) {
+  if (e.key === SYNC_KEY) {
+    loadSyncMeta();
+    paintSaveStatus();
+    return;
+  }
   if (e.key !== STORAGE_KEY || e.newValue == null) return;
   try {
     state = normalizeState(JSON.parse(e.newValue));
@@ -1476,9 +1927,12 @@ window.addEventListener('blur', releasePointer);
 document.getElementById('airline-list').innerHTML = AIRLINES
   .map((a) => `<option value="${h(a.name)}">${a.code} ${a.type}</option>`).join('');
 state = loadState();
+loadSyncMeta();
 render();
 // 처음 연 상태도 바로 저장해 구간 id 를 고정한다. 읽지 못한 원본이 있으면 열기만 해서는 덮지 않는다.
-if (!ui.loadProblem && !ui.saveError) save();
+// 고친 것이 아니므로 서버에 올릴 변경으로 치지 않는다.
+if (!ui.loadProblem && !ui.saveError) writeLocal();
+connectServer();
 </script>
 </body>
 </html>

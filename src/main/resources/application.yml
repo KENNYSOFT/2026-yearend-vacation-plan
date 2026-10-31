@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: trip-plan
+
+  # 필수 설정은 기본값을 두지 않는다. 미주입 시 기동이 실패해야 한다 (fail-fast).
+  datasource:
+    url: ${TRIP_DB_URL}
+    username: ${TRIP_DB_USER}
+    password: ${TRIP_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 3
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  web:
+    resources:
+      # 화면을 이미지 밖(컨테이너의 /data/static 볼륨)에서 먼저 찾아 native 재빌드 없이 갱신한다.
+      # 볼륨이 없는 환경(로컬 실행, 테스트)에서는 뒤의 classpath 로 떨어진다.
+      static-locations:
+        - file:/data/static/
+        - classpath:/static/
+      cache:
+        # 화면을 고치면 바로 보이도록 매번 바뀌었는지 묻게 한다. 바뀌지 않았으면 304 로 끝난다.
+        cachecontrol:
+          no-cache: true
+
+server:
+  # 이미지에 담기는 기본값. 배포에서는 SERVER_PORT / SERVER_ADDRESS 환경변수로 덮어쓴다
+  # (host 네트워크에서 루프백에만 리슨시키기 위함).
+  port: 8080
+  forward-headers-strategy: framework
+
+trip:
+  auth:
+    username: ${TRIP_AUTH_USERNAME}
+    # Argon2id 해시. 평문도 해시도 저장소에 두지 않는다.
+    password-hash: ${TRIP_AUTH_PASSWORD_HASH}
+    # remember-me 토큰 서명 키. 바뀌면 기존 자동 로그인이 모두 무효가 된다.
+    remember-me-key: ${TRIP_REMEMBER_ME_KEY}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    root: INFO
