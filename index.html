@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>2026 연말 여행 계획</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --border: #dde1e7;
+    --text: #1b2330;
+    --muted: #5d6877;
+    --accent: #2456d3;
+    --accent-soft: #e7edfc;
+    --on-accent: #ffffff;
+    --good: #1c7547;
+    --good-soft: #e1f3e8;
+    --warn: #935700;
+    --warn-soft: #fcf0d9;
+    --bad: #b3261e;
+    --bad-soft: #fce8e6;
+    --fsc: #6a3bd2;
+    --fsc-soft: #eee8fc;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1217;
+      --surface: #161b22;
+      --surface-2: #1d242d;
+      --border: #2b3440;
+      --text: #e5e9ef;
+      --muted: #98a3b1;
+      --accent: #84a6ff;
+      --accent-soft: #1b2744;
+      --on-accent: #0e1217;
+      --good: #63d29c;
+      --good-soft: #13301f;
+      --warn: #f2b65e;
+      --warn-soft: #362812;
+      --bad: #ff8b82;
+      --bad-soft: #3a1b19;
+      --fsc: #bda6ff;
+      --fsc-soft: #271f42;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  .top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-top: 14px; padding-bottom: 10px; }
+  h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  h2 { margin: 0; font-size: 16px; }
+  .sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .save-status { font-size: 12px; color: var(--muted); }
+  .save-status.bad { color: var(--bad); font-weight: 600; }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; }
+  .tab { flex: 0 0 auto; min-width: 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .tab:hover { border-color: var(--accent); }
+  .tab[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+  .tab-name { font-size: 14px; font-weight: 600; }
+  .tab-total { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tab-total.warn { color: var(--warn); }
+  main.wrap { padding-top: 16px; padding-bottom: 48px; }
+  .card { margin-bottom: 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .head-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; line-height: 1.3; text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.small { padding: 4px 9px; font-size: 12px; }
+  .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .btn.danger { color: var(--bad); }
+  .btn.sky { color: var(--accent); }
+  .btn.on { border-color: var(--accent); background: var(--accent-soft); }
+  input, select, textarea { min-width: 0; padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+  input:disabled { background: var(--surface-2); color: var(--muted); }
+  textarea { width: 100%; resize: vertical; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  label.check { flex-direction: row; align-items: center; gap: 6px; font-size: 14px; color: var(--text); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); align-items: end; gap: 12px; }
+  .memo { margin-top: 12px; }
+  .hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+  .empty { margin: 4px 0; font-size: 14px; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+  .badge { display: inline-block; padding: 1px 7px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .badge.fsc { border-color: transparent; background: var(--fsc-soft); color: var(--fsc); }
+  .badge.best { border-color: transparent; background: var(--good-soft); color: var(--good); }
+  .badge.accent { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+  .notice { margin-bottom: 16px; padding: 10px 14px; border-radius: var(--radius); font-size: 14px; }
+  .notice.bad { background: var(--bad-soft); color: var(--bad); }
+  .notice-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+  .summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px 24px; }
+  .sum-label { font-size: 13px; color: var(--muted); }
+  .sum-total { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .sum-total.pending { font-size: 18px; font-weight: 600; color: var(--muted); }
+  .sum-basis { font-size: 13px; color: var(--muted); }
+  .sum-break { display: grid; gap: 6px; margin: 0; }
+  .sum-break > div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
+  .sum-break dt { font-size: 13px; color: var(--muted); }
+  .sum-break dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .sum-break small { display: block; font-size: 11px; color: var(--muted); }
+  .sum-foot { grid-column: 1 / -1; display: grid; gap: 8px; }
+  .status-line { padding: 6px 10px; border-radius: 8px; font-size: 13px; }
+  .status-line.ok { background: var(--good-soft); color: var(--good); }
+  .status-line.bad { background: var(--warn-soft); color: var(--warn); }
+  .problems { margin: 0; padding-left: 18px; font-size: 13px; color: var(--warn); }
+  .combo { margin: 0; font-size: 13px; }
+  .combo-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .legs { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .leg { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+  .leg-no { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; }
+  .leg-body { display: grid; gap: 6px; }
+  .leg-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+  input.code { width: 100px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; text-transform: uppercase; }
+  .arrow { padding-bottom: 7px; color: var(--muted); }
+  .leg-names { font-size: 13px; color: var(--muted); }
+  .leg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+  .group + .group { margin-top: 16px; }
+  .group-head { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .ticket { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px 14px; margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+  .ticket.best { border-color: var(--good); }
+  .ticket.selected { background: var(--accent-soft); }
+  label.pick { flex-direction: row; align-items: center; gap: 4px; font-size: 12px; }
+  .t-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .t-sub, .t-diff { font-size: 12px; color: var(--muted); }
+  .t-diff .good { color: var(--good); }
+  .t-issues { font-size: 12px; color: var(--warn); }
+  .t-price { text-align: right; font-variant-numeric: tabular-nums; }
+  .t-price .price { font-size: 16px; font-weight: 700; }
+  .t-price .cmp { font-size: 12px; color: var(--muted); }
+  .t-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .ticket.editing { display: block; margin-bottom: 14px; background: var(--surface-2); }
+  .edit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .edit-grid .full { grid-column: 1 / -1; }
+  .edit-grid .half { grid-column: span 2; }
+  .edit-grid .hint { margin: 0; }
+  .legs-pick { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+  .legs-pick legend { padding: 0 4px; font-size: 12px; color: var(--muted); }
+  .edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+  .extras { display: grid; gap: 8px; }
+  .extra { display: grid; grid-template-columns: minmax(0, 1fr) 170px auto; align-items: end; gap: 8px; }
+
+  @media (max-width: 720px) {
+    .top { position: static; }
+    .summary { grid-template-columns: 1fr; }
+    .ticket { grid-template-columns: auto minmax(0, 1fr); }
+    .t-price, .t-actions { grid-column: 2; justify-content: flex-start; text-align: left; }
+    .edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .extra { grid-template-columns: minmax(0, 1fr) 120px; }
+    .extra .btn { grid-column: 1 / -1; justify-self: start; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+<datalist id="airline-list"></datalist>
+<script>
+'use strict';
+
+/** localStorage 에 쓰는 키. 바꾸면 이전에 저장한 내용을 읽지 못한다. */
+const STORAGE_KEY = 'yearend-trip-plan-2026';
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** 설정 기본값. 여권 수수료는 10년 복수여권 26면(2026-03-01 시행) 기준이다. */
+const DEFAULT_SETTINGS = { bonusAmount: 50000, passportCutoff: '2026-11-09', passportFee: 49000 };
+
+/** 화면에 보여 줄 공항과 도시 이름. 키는 스카이스캐너 코드다. */
+const PLACES = {
+  ICN: '인천', GMP: '김포', SELA: '서울 전체',
+  SIN: '싱가포르',
+  CGK: '자카르타 수카르노하타', HLP: '자카르타 할림', JKTA: '자카르타 전체',
+  DPS: '발리',
+  TYOA: '도쿄 전체', HND: '도쿄 하네다', NRT: '도쿄 나리타',
+  CJU: '제주',
+};
+
+/** 스카이스캐너 도시 코드가 묶는 공항. 붙여 넣은 링크를 구간에 맞출 때 쓴다. */
+const CITY_AIRPORTS = { SELA: ['ICN', 'GMP'], TYOA: ['HND', 'NRT'], JKTA: ['CGK', 'HLP'] };
+
+/** 항공사를 넣으면 FSC, LCC 를 자동으로 고른다. 목록에 없는 항공사는 직접 고른다. */
+const AIRLINES = [
+  { name: '대한항공', code: 'KE', type: 'FSC' },
+  { name: '아시아나항공', code: 'OZ', type: 'FSC' },
+  { name: '싱가포르항공', code: 'SQ', type: 'FSC' },
+  { name: '가루다인도네시아', code: 'GA', type: 'FSC' },
+  { name: '바틱에어', code: 'ID', type: 'FSC' },
+  { name: '일본항공', code: 'JL', type: 'FSC' },
+  { name: '전일본공수', code: 'NH', type: 'FSC' },
+  { name: '제주항공', code: '7C', type: 'LCC' },
+  { name: '진에어', code: 'LJ', type: 'LCC' },
+  { name: '티웨이항공', code: 'TW', type: 'LCC' },
+  { name: '에어부산', code: 'BX', type: 'LCC' },
+  { name: '에어서울', code: 'RS', type: 'LCC' },
+  { name: '이스타항공', code: 'ZE', type: 'LCC' },
+  { name: '에어프레미아', code: 'YP', type: 'LCC' },
+  { name: '스쿠트', code: 'TR', type: 'LCC' },
+  { name: '인도네시아 에어아시아', code: 'QZ', type: 'LCC' },
+  { name: '라이온에어', code: 'JT', type: 'LCC' },
+  { name: '시티링크', code: 'QG', type: 'LCC' },
+  { name: '수퍼에어젯', code: 'IU', type: 'LCC' },
+  { name: '피치항공', code: 'MM', type: 'LCC' },
+  { name: '집에어', code: 'ZG', type: 'LCC' },
+];
+
+const root = document.getElementById('root');
+const importInput = document.getElementById('import-file');
+
+/** 저장하지 않는 화면 상태 */
+const ui = {
+  settingsOpen: false,
+  editingTicketId: null,
+  focusFk: null,
+  savedAt: null,
+  saveError: null,
+  loadProblem: null,
+  linkNotes: {},
+};
+
+/** 맨 아래 초기화에서 읽는다. 위에서 읽으면 아래의 const 가 아직 정해지지 않아 읽기가 실패한다. */
+let state = null;
+let renderQueued = false;
+let pointerHeld = false;
+let renderDeferred = false;
+let pointerTimer = null;
+
+/* ---------- 데이터 ---------- */
+
+function uid() {
+  return Math.random().toString(36).slice(2, 10);
+}
+
+function newLeg(from, to, extra) {
+  return Object.assign({ id: uid(), from, to, date: '' }, extra);
+}
+
+function newTicket(extra) {
+  return Object.assign({
+    id: uid(), legIds: [], airline: '', carrier: 'LCC', flights: '', schedule: '',
+    price: null, hlp: false, asianaLast: false, link: '', memo: '', selected: false,
+  }, extra);
+}
+
+function newTheme(id, name, extra) {
+  return Object.assign({
+    id, name, international: true, hlpBonus: false, passportFeeMode: 'auto',
+    rule: null, legs: [], tickets: [], extras: [], memo: '',
+  }, extra);
+}
+
+function defaultState() {
+  const tokyoReturn = newLeg('TYOA', 'SELA', { date: '2026-12-16', locked: true });
+  return {
+    version: 1,
+    settings: Object.assign({}, DEFAULT_SETTINGS),
+    activeThemeId: 'sin-jkt',
+    themes: [
+      newTheme('sin-jkt', '싱가포르 경유 자카르타', {
+        legs: [newLeg('ICN', 'SIN'), newLeg('SIN', 'CGK'), newLeg('CGK', 'ICN')],
+      }),
+      newTheme('jkt-dps', '자카르타 및 발리', {
+        hlpBonus: true,
+        legs: [newLeg('ICN', 'CGK'), newLeg('CGK/HLP', 'DPS'), newLeg('DPS', 'ICN')],
+      }),
+      newTheme('tyo', '도쿄', {
+        legs: [newLeg('SELA', 'TYOA'), tokyoReturn],
+        rule: { type: 'fixedFlight', legId: tokyoReturn.id, flight: 'OZ1073' },
+        tickets: [newTicket({ legIds: [tokyoReturn.id], airline: '아시아나항공', carrier: 'FSC', flights: 'OZ1073', memo: '복편 고정' })],
+      }),
+      newTheme('cju', '제주도', {
+        international: false,
+        legs: [newLeg('GMP', 'CJU'), newLeg('CJU', 'GMP')],
+        rule: { type: 'asianaLast', date: '2026-12-16' },
+      }),
+    ],
+  };
+}
+
+/** id 로 쓸 수 있는 글자. 화면의 속성값에 그대로 들어가므로 다른 글자는 받지 않는다. */
+const SAFE_ID = /^[A-Za-z0-9_-]+$/;
+
+function checkId(value) {
+  if (typeof value !== 'string' || !SAFE_ID.test(value)) throw new Error('데이터의 id 형식이 맞지 않습니다');
+  return value;
+}
+
+function text(value) {
+  return value == null ? '' : String(value);
+}
+
+function amountOr(value, fallback) {
+  return Number.isFinite(value) ? value : fallback;
+}
+
+/** 저장한 데이터나 불러온 파일을 지금 형식에 맞춘다. 형식이 아니면 예외를 던진다. */
+function normalizeState(data) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.themes) || !data.themes.length) {
+    throw new Error('여행 계획 데이터가 아닙니다');
+  }
+  const themes = data.themes.map((t) => {
+    if (!t || !Array.isArray(t.legs) || !Array.isArray(t.tickets)) throw new Error('테마 데이터 형식이 맞지 않습니다');
+    const theme = Object.assign(newTheme(checkId(t.id), ''), t);
+    theme.name = text(theme.name);
+    theme.memo = text(theme.memo);
+    theme.international = !!theme.international;
+    theme.hlpBonus = !!theme.hlpBonus;
+    if (!['auto', 'include', 'exclude'].includes(theme.passportFeeMode)) theme.passportFeeMode = 'auto';
+    if (theme.rule && theme.rule.legId) checkId(theme.rule.legId);
+    theme.legs = t.legs.map((l) => {
+      const leg = Object.assign(newLeg('', ''), l);
+      checkId(leg.id);
+      leg.from = text(leg.from).toUpperCase();
+      leg.to = text(leg.to).toUpperCase();
+      leg.date = text(leg.date);
+      return leg;
+    });
+    theme.tickets = t.tickets.map((k) => {
+      const ticket = newTicket(k);
+      checkId(ticket.id);
+      ticket.legIds = Array.isArray(ticket.legIds) ? ticket.legIds.map(checkId) : [];
+      ['airline', 'flights', 'schedule', 'link', 'memo'].forEach((key) => { ticket[key] = text(ticket[key]); });
+      ticket.carrier = ticket.carrier === 'FSC' ? 'FSC' : 'LCC';
+      ticket.price = amountOr(ticket.price, null);
+      ticket.hlp = !!ticket.hlp;
+      ticket.asianaLast = !!ticket.asianaLast;
+      ticket.selected = !!ticket.selected;
+      return ticket;
+    });
+    theme.extras = (Array.isArray(t.extras) ? t.extras : []).map((x) => {
+      const extra = Object.assign({ id: uid(), name: '', amount: 0 }, x);
+      checkId(extra.id);
+      extra.name = text(extra.name);
+      extra.amount = amountOr(extra.amount, 0);
+      return extra;
+    });
+    return theme;
+  });
+  const settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+  return {
+    version: 1,
+    settings: {
+      bonusAmount: amountOr(settings.bonusAmount, DEFAULT_SETTINGS.bonusAmount),
+      passportCutoff: text(settings.passportCutoff),
+      passportFee: amountOr(settings.passportFee, DEFAULT_SETTINGS.passportFee),
+    },
+    activeThemeId: themes.some((t) => t.id === data.activeThemeId) ? data.activeThemeId : themes[0].id,
+    themes,
+  };
+}
+
+function loadState() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch (e) {
+    ui.saveError = errorText(e);
+    return defaultState();
+  }
+  if (raw == null) return defaultState();
+  try {
+    return normalizeState(JSON.parse(raw));
+  } catch (e) {
+    // 읽지 못한 원본이 다음 저장에 덮이지 않게 다른 키로 옮겨 둔다
+    try {
+      localStorage.setItem(`${STORAGE_KEY}-unreadable`, raw);
+    } catch (ignored) {
+      // 옮기지 못해도 화면의 원본 내려받기로 남길 수 있다
+    }
+    ui.loadProblem = { raw, message: errorText(e) };
+    return defaultState();
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    ui.saveError = null;
+    ui.savedAt = new Date();
+  } catch (e) {
+    ui.saveError = errorText(e);
+  }
+  paintSaveStatus();
+}
+
+function commit() {
+  save();
+  queueRender();
+}
+
+function errorText(e) {
+  return e && e.message ? e.message : String(e);
+}
+
+/* ---------- 계산 ---------- */
+
+function getTheme() {
+  return state.themes.find((t) => t.id === state.activeThemeId) || state.themes[0];
+}
+
+function legIndex(th, legId) {
+  return th.legs.findIndex((l) => l.id === legId);
+}
+
+function normFlight(s) {
+  return String(s || '').toUpperCase().replace(/\s+/g, '');
+}
+
+/** FSC 는 타는 구간 하나마다, HLP 는 HLP 를 쓰는 항공권 하나에 가산점 1개 */
+function bonusCount(th, t) {
+  let n = 0;
+  if (t.carrier === 'FSC') n += t.legIds.length;
+  if (th.hlpBonus && t.hlp) n += 1;
+  return n;
+}
+
+/** 후보 순위를 정하는 값. 가산점 1개를 설정 금액만큼 운임에서 뺀다. */
+function comparePrice(th, t) {
+  return t.price - bonusCount(th, t) * state.settings.bonusAmount;
+}
+
+function ticketIssues(th, t) {
+  const issues = [];
+  if (!t.legIds.length) issues.push('포함 구간 미지정');
+  if (t.price == null) issues.push('운임 미입력');
+  const r = th.rule;
+  if (r && r.type === 'fixedFlight' && t.legIds.includes(r.legId) && !normFlight(t.flights).includes(r.flight)) {
+    issues.push(`${legIndex(th, r.legId) + 1}번 구간은 ${h(r.flight)} 고정`);
+  }
+  return issues;
+}
+
+/** 테마의 고정 조건(도쿄 복편, 제주 마지막 편)을 주어진 항공권들이 채우는지 본다. */
+function ruleStatus(th, tickets) {
+  const r = th.rule;
+  if (!r) return null;
+  if (r.type === 'fixedFlight') {
+    const leg = th.legs.find((l) => l.id === r.legId);
+    const label = `${leg ? fmtDate(leg.date) : ''} ${h(r.flight)} 복편`;
+    const ok = tickets.some((t) => t.legIds.includes(r.legId) && normFlight(t.flights).includes(r.flight));
+    return { ok, text: ok ? `${label} 포함` : `${label}이 조합에 없습니다` };
+  }
+  if (r.type === 'asianaLast') {
+    const label = `${fmtDate(r.date)} 아시아나 마지막 편`;
+    const onDay = th.legs.filter((l) => l.date === r.date).map((l) => l.id);
+    const ok = tickets.some((t) => t.asianaLast && t.legIds.some((id) => onDay.includes(id)));
+    if (ok) return { ok, text: `${label} 포함` };
+    if (!onDay.length) return { ok, text: `두 구간 중 하나의 날짜를 ${fmtDate(r.date)}로 맞추고 ${label}을 넣어야 합니다` };
+    return { ok, text: `${label}이 조합에 없습니다` };
+  }
+  return null;
+}
+
+function legMask(th, t) {
+  return t.legIds.reduce((mask, id) => {
+    const i = legIndex(th, id);
+    return i >= 0 ? mask | (1 << i) : mask;
+  }, 0);
+}
+
+/** 구간을 겹치지 않게 모두 덮는 조합 중 비교가 합이 가장 낮은 것을 찾는다. */
+function bestCombo(th) {
+  const n = th.legs.length;
+  if (!n) return null;
+  const full = (1 << n) - 1;
+  const cands = th.tickets
+    .filter((t) => !ticketIssues(th, t).length)
+    .map((t) => ({ t, mask: legMask(th, t), price: t.price, cmp: comparePrice(th, t) }))
+    .filter((c) => c.mask);
+  let best = null;
+  let steps = 0;
+  const chosen = [];
+  (function search(mask, cmp, price) {
+    if (++steps > 200000) return;
+    if (mask === full) {
+      const tickets = chosen.map((c) => c.t);
+      const rule = ruleStatus(th, tickets);
+      if (rule && !rule.ok) return;
+      const better = !best || cmp < best.compare
+        || (cmp === best.compare && (price < best.price || (price === best.price && tickets.length < best.tickets.length)));
+      if (better) best = { tickets, compare: cmp, price };
+      return;
+    }
+    let i = 0;
+    while (mask & (1 << i)) i++;
+    for (const c of cands) {
+      if (!(c.mask & (1 << i)) || (c.mask & mask)) continue;
+      chosen.push(c);
+      search(mask | c.mask, cmp + c.cmp, price + c.price);
+      chosen.pop();
+    }
+  })(0, 0, 0);
+  return best;
+}
+
+/** 직접 고른 항공권이 있으면 구간을 빠짐없이, 겹치지 않게 덮는지 본다. */
+function selectionStatus(th) {
+  const tickets = th.tickets.filter((t) => t.selected);
+  if (!tickets.length) return null;
+  const problems = [];
+  th.legs.forEach((l, i) => {
+    const count = tickets.filter((t) => t.legIds.includes(l.id)).length;
+    if (count === 0) problems.push(`${i + 1}번 구간(${routeHtml(l)})을 덮는 항공권을 고르지 않았습니다`);
+    if (count > 1) problems.push(`${i + 1}번 구간을 덮는 항공권을 ${count}개 골랐습니다`);
+  });
+  tickets.filter((t) => t.price == null).forEach((t) => problems.push(`${h(ticketLabel(t))} 운임 미입력`));
+  return { tickets, problems, price: tickets.reduce((sum, t) => sum + (t.price || 0), 0) };
+}
+
+function whyNoCombo(th) {
+  if (!th.legs.length) return ['구간을 먼저 넣어 주세요'];
+  const usable = th.tickets.filter((t) => !ticketIssues(th, t).length);
+  const reasons = [];
+  th.legs.forEach((l, i) => {
+    if (usable.some((t) => t.legIds.includes(l.id))) return;
+    const pending = th.tickets.filter((t) => t.legIds.includes(l.id));
+    const issues = Array.from(new Set(pending.flatMap((t) => ticketIssues(th, t))));
+    reasons.push(`${i + 1}번 구간(${routeHtml(l)}): ${pending.length ? `후보를 마저 채워 주세요(${issues.join(', ')})` : '후보가 없습니다'}`);
+  });
+  if (!reasons.length) {
+    const rule = ruleStatus(th, usable);
+    reasons.push(rule && !rule.ok ? rule.text : '구간을 겹치지 않게 모두 덮는 조합이 없습니다');
+  }
+  return reasons;
+}
+
+function dateWarnings(th) {
+  const warnings = [];
+  for (let i = 1; i < th.legs.length; i++) {
+    const prev = th.legs[i - 1].date;
+    const cur = th.legs[i].date;
+    if (prev && cur && cur < prev) warnings.push(`${i + 1}번 구간 날짜가 ${i}번 구간보다 앞섭니다`);
+  }
+  return warnings;
+}
+
+/** 기준일 이후 해외로 나가는 테마에 여권 재발급 수수료를 더한다. */
+function passportInfo(th) {
+  const s = state.settings;
+  const first = th.legs.map((l) => l.date).filter(Boolean).sort()[0] || null;
+  let applies;
+  let reason;
+  if (th.passportFeeMode === 'include') {
+    applies = true;
+    reason = '테마 설정에서 포함';
+  } else if (th.passportFeeMode === 'exclude') {
+    applies = false;
+    reason = '테마 설정에서 제외';
+  } else if (!th.international) {
+    applies = false;
+    reason = '국내 여행';
+  } else if (!first) {
+    applies = true;
+    reason = '날짜 미입력, 해외 여행이라 포함';
+  } else if (first >= s.passportCutoff) {
+    applies = true;
+    reason = `${fmtDate(first)} 출발, 기준일 ${fmtDate(s.passportCutoff)} 이후`;
+  } else {
+    applies = false;
+    reason = `${fmtDate(first)} 출발, 기준일 ${fmtDate(s.passportCutoff)} 전`;
+  }
+  return { applies, reason, amount: applies ? s.passportFee : 0 };
+}
+
+function themeSummary(th) {
+  const best = bestCombo(th);
+  const sel = selectionStatus(th);
+  let basis = null;
+  if (sel) basis = Object.assign({ kind: 'selected' }, sel);
+  else if (best) basis = { kind: 'best', tickets: best.tickets, price: best.price, problems: [] };
+  const rule = basis ? ruleStatus(th, basis.tickets) : null;
+  if (basis) basis.ok = !basis.problems.length && (!rule || rule.ok);
+  const passport = passportInfo(th);
+  const extras = th.extras.reduce((sum, x) => sum + (x.amount || 0), 0);
+  return { best, sel, basis, rule, passport, extras, total: basis ? basis.price + passport.amount + extras : null };
+}
+
+/* ---------- 스카이스캐너 ---------- */
+
+function skyscannerUrl(from, to, date, returnDate) {
+  const parts = [from, to, yymmdd(date)];
+  if (returnDate) parts.push(yymmdd(returnDate));
+  const path = parts.map((p) => encodeURIComponent(p.toLowerCase())).join('/');
+  return `https://www.skyscanner.co.kr/transport/flights/${path}/?adultsv2=1&cabinclass=economy&childrenv2=&rtn=${returnDate ? 1 : 0}`;
+}
+
+/** 스카이스캐너 주소에서 노선과 날짜를 읽는다. 편도면 1개, 왕복이면 2개를 돌려준다. */
+function parseSkyscanner(url) {
+  const m = String(url || '').match(/\/transport\/flights\/([a-z0-9]+)\/([a-z0-9]+)\/(\d{6})\/(?:(\d{6})\/)?/i);
+  if (!m) return null;
+  const iso = (s) => `20${s.slice(0, 2)}-${s.slice(2, 4)}-${s.slice(4, 6)}`;
+  const from = m[1].toUpperCase();
+  const to = m[2].toUpperCase();
+  const segments = [{ from, to, date: iso(m[3]) }];
+  if (m[4]) segments.push({ from: to, to: from, date: iso(m[4]) });
+  return segments;
+}
+
+function codesMatch(legCode, code) {
+  const expand = (c) => [c].concat(CITY_AIRPORTS[c] || []);
+  const target = expand(code);
+  return splitCodes(legCode).some((c) => expand(c).some((x) => target.includes(x)));
+}
+
+function matchLegs(th, segments) {
+  const ids = [];
+  segments.forEach((seg) => {
+    const leg = th.legs.find((l) => !ids.includes(l.id) && codesMatch(l.from, seg.from) && codesMatch(l.to, seg.to)
+      && (!l.date || l.date === seg.date));
+    if (leg) ids.push(leg.id);
+  });
+  return ids;
+}
+
+/* ---------- 표시 도우미 ---------- */
+
+function h(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+function won(n) {
+  return `${Math.round(n).toLocaleString('ko-KR')}원`;
+}
+
+function fmtNum(n) {
+  return n == null ? '' : Number(n).toLocaleString('ko-KR');
+}
+
+function parseAmount(value) {
+  const digits = String(value).replace(/[^\d]/g, '');
+  return digits ? parseInt(digits, 10) : null;
+}
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${m}/${d}(${WEEKDAYS[new Date(y, m - 1, d).getDay()]})`;
+}
+
+function yymmdd(iso) {
+  return iso.slice(2).replace(/-/g, '');
+}
+
+function splitCodes(code) {
+  return String(code || '').toUpperCase().split(/[\/,\s]+/).filter(Boolean);
+}
+
+function placeName(code) {
+  const codes = splitCodes(code);
+  return codes.length ? codes.map((c) => PLACES[c] || c).join(' 또는 ') : '미정';
+}
+
+function routeHtml(leg) {
+  return `${h(leg.from || '?')} &rarr; ${h(leg.to || '?')}`;
+}
+
+function ticketLabel(t) {
+  return [t.airline || '항공사 미입력', t.flights].filter(Boolean).join(' ');
+}
+
+function safeUrl(url) {
+  const value = String(url || '').trim();
+  return /^https?:\/\//i.test(value) ? value : '';
+}
+
+function findAirline(query) {
+  const q = String(query || '').trim();
+  if (!q) return null;
+  const exact = AIRLINES.find((a) => a.name === q || a.code === q.toUpperCase());
+  if (exact) return exact;
+  const prefixed = AIRLINES.filter((a) => a.name.startsWith(q));
+  return prefixed.length === 1 ? prefixed[0] : null;
+}
+
+function isEmptyTicket(t) {
+  return !t.airline.trim() && !t.flights.trim() && !t.schedule.trim() && !t.memo.trim() && !t.link.trim() && t.price == null;
+}
+
+/* ---------- 화면 ---------- */
+
+function saveStatusHtml() {
+  if (ui.saveError) return '<span class="save-status bad">저장 실패</span>';
+  if (ui.savedAt) return `<span class="save-status">자동 저장됨 ${ui.savedAt.toLocaleTimeString('ko-KR')}</span>`;
+  return '<span class="save-status">이 브라우저에 자동 저장</span>';
+}
+
+function saveBannerHtml() {
+  if (!ui.saveError) return '';
+  return `<div class="notice bad">브라우저에 저장하지 못했습니다(${h(ui.saveError)}). 지금 내용을 잃지 않으려면 JSON 내보내기로 파일을 받아 두세요.</div>`;
+}
+
+/** 입력할 때마다 저장하므로, 저장 상태는 전체를 다시 그리지 않고 그 자리만 고친다. */
+function paintSaveStatus() {
+  const status = document.getElementById('save-status');
+  if (status) status.innerHTML = saveStatusHtml();
+  const banner = document.getElementById('save-banner');
+  if (banner) banner.innerHTML = saveBannerHtml();
+}
+
+function renderApp() {
+  const th = getTheme();
+  const summaries = new Map(state.themes.map((t) => [t.id, themeSummary(t)]));
+  return `
+    <header class="top">
+      <div class="wrap top-row">
+        <div>
+          <h1>2026 연말 여행 계획</h1>
+          <p class="sub">테마마다 항공권 후보를 모으고 총액을 비교합니다</p>
+        </div>
+        <div class="top-actions">
+          <span id="save-status">${saveStatusHtml()}</span>
+          <button type="button" class="btn" data-action="export" data-fk="a:export">JSON 내보내기</button>
+          <button type="button" class="btn" data-action="import" data-fk="a:import">JSON 불러오기</button>
+          <button type="button" class="btn${ui.settingsOpen ? ' on' : ''}" data-action="toggle-settings" data-fk="a:settings" aria-expanded="${ui.settingsOpen}">설정</button>
+        </div>
+      </div>
+      <nav class="wrap tabs" role="tablist" aria-label="여행 테마">
+        ${state.themes.map((t) => renderTab(t, summaries.get(t.id))).join('')}
+      </nav>
+    </header>
+    <main class="wrap">
+      <div id="save-banner">${saveBannerHtml()}</div>
+      ${renderLoadProblem()}
+      ${ui.settingsOpen ? renderSettings() : ''}
+      ${renderSummary(th, summaries.get(th.id))}
+      ${renderLegs(th)}
+      ${renderTickets(th, summaries.get(th.id))}
+      ${renderExtras(th)}
+      ${renderThemeSettings(th)}
+    </main>`;
+}
+
+function renderTab(t, s) {
+  const active = t.id === state.activeThemeId;
+  const warn = s.basis && !s.basis.ok;
+  return `
+    <button type="button" role="tab" class="tab" aria-selected="${active}" data-action="tab" data-id="${h(t.id)}" data-fk="tab:${h(t.id)}">
+      <span class="tab-name">${h(t.name)}</span>
+      <span class="tab-total${warn ? ' warn' : ''}"${warn ? ' title="확인할 것이 있습니다"' : ''}>${s.total == null ? '계산 전' : won(s.total)}</span>
+    </button>`;
+}
+
+function renderLoadProblem() {
+  if (!ui.loadProblem) return '';
+  return `
+    <div class="notice bad">
+      저장된 데이터를 읽지 못해 처음 상태로 열었습니다(${h(ui.loadProblem.message)}). 읽지 못한 원본은 내려받아 둘 수 있습니다.
+      <div class="notice-actions">
+        <button type="button" class="btn small" data-action="download-unreadable">원본 내려받기</button>
+        <button type="button" class="btn small" data-action="dismiss-load-problem">닫기</button>
+      </div>
+    </div>`;
+}
+
+function renderSettings() {
+  const s = state.settings;
+  return `
+    <section class="card">
+      <div class="card-head"><h2>설정</h2></div>
+      <div class="grid">
+        <label>가산점 1개당 금액(원)
+          <input type="text" inputmode="numeric" data-bind="setting" data-field="bonusAmount" value="${fmtNum(s.bonusAmount)}" data-fk="s:bonus">
+        </label>
+        <label>여권 재발급 기준일
+          <input type="date" data-bind="setting" data-field="passportCutoff" value="${h(s.passportCutoff)}" data-fk="s:cutoff">
+        </label>
+        <label>여권 재발급 수수료(원)
+          <input type="text" inputmode="numeric" data-bind="setting" data-field="passportFee" value="${fmtNum(s.passportFee)}" data-fk="s:fee">
+        </label>
+      </div>
+      <p class="hint">FSC 로 타는 구간 하나마다, 그리고 HLP 가산점을 켠 테마에서 HLP 를 쓰는 항공권마다 가산점이 1개씩 붙습니다. 후보 순위는 운임에서 가산점만큼 뺀 비교가로 정하고, 총액은 실제 운임으로 셉니다.</p>
+      <p class="hint">기준일 이후 해외로 나가는 테마에는 여권 재발급 수수료를 더합니다. 기본값은 10년 복수여권 26면 49,000원입니다(2026-03-01 시행, 58면은 52,000원).</p>
+    </section>`;
+}
+
+function comboHtml(th, tickets) {
+  return tickets.map((t) => {
+    const legs = t.legIds.map((id) => legIndex(th, id) + 1).filter((n) => n > 0).sort((a, b) => a - b).join('+');
+    return `${h(ticketLabel(t))} <span class="muted">(구간 ${legs})</span>`;
+  }).join(' + ');
+}
+
+function renderSummary(th, s) {
+  let basisText = '구간을 모두 덮는 후보를 넣으면 계산합니다';
+  if (s.basis && s.basis.kind === 'selected') basisText = `직접 고른 항공권 ${s.basis.tickets.length}개 기준`;
+  else if (s.basis) basisText = '추천 조합 기준';
+  const warnings = (s.basis ? s.basis.problems : whyNoCombo(th)).concat(dateWarnings(th));
+  const foot = [];
+  if (s.rule) foot.push(`<div class="status-line ${s.rule.ok ? 'ok' : 'bad'}">${s.rule.ok ? '조건 충족' : '조건 미충족'}: ${s.rule.text}</div>`);
+  if (warnings.length) foot.push(`<ul class="problems">${warnings.map((w) => `<li>${w}</li>`).join('')}</ul>`);
+  if (s.best) {
+    foot.push(`<p class="combo">추천 조합: ${comboHtml(th, s.best.tickets)}<br><span class="muted">실제 운임 ${won(s.best.price)}, 가산점 반영 비교가 ${won(s.best.compare)}</span></p>`);
+  }
+  const actions = [];
+  if (s.best) actions.push('<button type="button" class="btn small" data-action="select-best" data-fk="a:select-best">추천 조합으로 선택</button>');
+  if (s.sel) actions.push('<button type="button" class="btn small" data-action="clear-selection" data-fk="a:clear-selection">선택 모두 해제</button>');
+  if (actions.length) foot.push(`<div class="combo-actions">${actions.join('')}</div>`);
+  return `
+    <section class="card summary" aria-label="${h(th.name)} 총액">
+      <div>
+        <div class="sum-label">${h(th.name)} 예상 총액</div>
+        <div class="sum-total${s.total == null ? ' pending' : ''}">${s.total == null ? '아직 계산할 수 없습니다' : won(s.total)}</div>
+        <div class="sum-basis">${basisText}</div>
+      </div>
+      <dl class="sum-break">
+        <div><dt>항공권</dt><dd>${s.basis ? won(s.basis.price) : '-'}</dd></div>
+        <div><dt>여권 재발급</dt><dd>${won(s.passport.amount)}<small>${h(s.passport.reason)}</small></dd></div>
+        <div><dt>기타 비용</dt><dd>${won(s.extras)}</dd></div>
+      </dl>
+      ${foot.length ? `<div class="sum-foot">${foot.join('')}</div>` : ''}
+    </section>`;
+}
+
+function searchLinks(leg) {
+  if (!leg.date) return '<span class="muted small">날짜를 넣으면 스카이스캐너 링크가 생깁니다</span>';
+  const froms = splitCodes(leg.from);
+  const tos = splitCodes(leg.to);
+  const pairs = [];
+  froms.forEach((f) => tos.forEach((t) => pairs.push([f, t])));
+  const many = pairs.length > 1;
+  return pairs.map(([f, t]) => `<a class="btn small sky" href="${h(skyscannerUrl(f, t, leg.date))}" target="_blank" rel="noopener noreferrer">스카이스캐너${many ? ` ${h(f)} &rarr; ${h(t)}` : ''}</a>`).join('');
+}
+
+/** 구간이 2개이고 서로 반대 방향이면 왕복 검색 링크를 만든다. */
+function roundTripLink(th) {
+  if (th.legs.length !== 2) return '';
+  const [a, b] = th.legs;
+  if (!a.date || !b.date || a.date > b.date) return '';
+  const [af, at, bf, bt] = [a.from, a.to, b.from, b.to].map(splitCodes);
+  if (af.length !== 1 || at.length !== 1 || af[0] !== bt[0] || at[0] !== bf[0]) return '';
+  return `<a class="btn small sky" href="${h(skyscannerUrl(af[0], at[0], a.date, b.date))}" target="_blank" rel="noopener noreferrer">왕복으로 검색</a>`;
+}
+
+function renderLegs(th) {
+  const r = th.rule;
+  const items = th.legs.map((l, i) => {
+    const fixed = r && r.type === 'fixedFlight' && r.legId === l.id;
+    let tail = `<button type="button" class="btn small danger" data-action="del-leg" data-id="${l.id}" data-fk="l:${l.id}:del">구간 삭제</button>`;
+    if (fixed) tail = `<span class="badge accent">${h(r.flight)} 고정</span>`;
+    else if (l.locked) tail = '';
+    return `
+      <li class="leg">
+        <span class="leg-no">${i + 1}</span>
+        <div class="leg-body">
+          <div class="leg-fields">
+            <label>출발<input type="text" class="code" data-bind="leg" data-id="${l.id}" data-field="from" value="${h(l.from)}" data-fk="l:${l.id}:from" autocomplete="off"></label>
+            <span class="arrow" aria-hidden="true">&rarr;</span>
+            <label>도착<input type="text" class="code" data-bind="leg" data-id="${l.id}" data-field="to" value="${h(l.to)}" data-fk="l:${l.id}:to" autocomplete="off"></label>
+            <label>날짜<input type="date" data-bind="leg" data-id="${l.id}" data-field="date" value="${h(l.date)}" data-fk="l:${l.id}:date"${l.locked ? ' disabled' : ''}></label>
+          </div>
+          <div class="leg-names">${h(placeName(l.from))} &rarr; ${h(placeName(l.to))}${l.date ? ` / ${fmtDate(l.date)}` : ''}</div>
+          <div class="leg-actions">
+            ${searchLinks(l)}
+            <button type="button" class="btn small" data-action="add-ticket" data-leg="${l.id}" data-fk="l:${l.id}:add">이 구간 후보 추가</button>
+            ${tail}
+          </div>
+        </div>
+      </li>`;
+  }).join('');
+  const ruleHint = r && r.type === 'asianaLast'
+    ? `<p class="hint">김포 출발편이나 복편 중 하나는 ${fmtDate(r.date)} 아시아나항공 마지막 편이어야 합니다. 그 항공권을 넣을 때 "아시아나 마지막 편" 을 체크해 주세요.</p>`
+    : '';
+  return `
+    <section class="card">
+      <div class="card-head">
+        <h2>구간</h2>
+        <div class="head-actions">
+          ${roundTripLink(th)}
+          <button type="button" class="btn small" data-action="add-leg" data-fk="a:add-leg">구간 추가</button>
+        </div>
+      </div>
+      <ol class="legs">${items}</ol>
+      ${ruleHint}
+      <p class="hint">코드는 스카이스캐너 기준입니다. 서울 전체는 SELA, 도쿄 전체는 TYOA 이고, CGK/HLP 처럼 / 로 나누면 공항마다 검색 링크가 생깁니다.</p>
+    </section>`;
+}
+
+function ticketGroups(th, tickets) {
+  const groups = new Map();
+  tickets.forEach((t) => {
+    const idxs = t.legIds.map((id) => legIndex(th, id)).filter((i) => i >= 0).sort((a, b) => a - b);
+    const key = idxs.join('+');
+    if (!groups.has(key)) groups.set(key, { idxs, tickets: [] });
+    groups.get(key).tickets.push(t);
+  });
+  const first = (g) => (g.idxs.length ? g.idxs[0] : 99);
+  const sortKey = (t) => (t.price == null ? Number.MAX_SAFE_INTEGER : comparePrice(th, t));
+  return Array.from(groups.values())
+    .sort((a, b) => first(a) - first(b) || a.idxs.length - b.idxs.length)
+    .map((g) => Object.assign(g, { tickets: g.tickets.sort((x, y) => sortKey(x) - sortKey(y)) }));
+}
+
+function diffText(label, diff, threshold) {
+  if (diff <= 0) return `${label} 이하`;
+  const verdict = diff < threshold ? '<b class="good">가산점으로 앞섬</b>' : '가산점보다 차이가 큼';
+  return `${label}보다 +${won(diff)}, ${verdict}`;
+}
+
+function renderTicket(th, t, inBest, ctx) {
+  const issues = ticketIssues(th, t);
+  const bonus = bonusCount(th, t);
+  const step = state.settings.bonusAmount;
+  const badges = [`<span class="badge${t.carrier === 'FSC' ? ' fsc' : ''}">${h(t.carrier)}</span>`];
+  if (inBest) badges.push('<span class="badge best">추천</span>');
+  if (th.hlpBonus && t.hlp) badges.push('<span class="badge accent">HLP</span>');
+  if (t.asianaLast) badges.push('<span class="badge accent">아시아나 마지막 편</span>');
+  const diffs = [];
+  if (t.carrier === 'FSC' && t.price != null && ctx.minLcc != null) diffs.push(diffText('LCC 최저', t.price - ctx.minLcc, step * t.legIds.length));
+  if (th.hlpBonus && t.hlp && t.price != null && ctx.minNonHlp != null) diffs.push(diffText('HLP 아닌 최저', t.price - ctx.minNonHlp, step));
+  const link = safeUrl(t.link);
+  const sub = [t.schedule, t.memo].filter(Boolean).join(' / ');
+  return `
+    <article class="ticket${inBest ? ' best' : ''}${t.selected ? ' selected' : ''}">
+      <label class="pick"><input type="checkbox" data-bind="ticket" data-id="${t.id}" data-field="selected"${t.selected ? ' checked' : ''} data-fk="t:${t.id}:selected">선택</label>
+      <div>
+        <div class="t-title"><strong>${h(t.airline || '항공사 미입력')}</strong>${t.flights ? `<span class="mono">${h(t.flights)}</span>` : ''}${badges.join('')}</div>
+        ${sub ? `<div class="t-sub">${h(sub)}</div>` : ''}
+        ${diffs.length ? `<div class="t-diff">${diffs.join('<br>')}</div>` : ''}
+        ${issues.length ? `<div class="t-issues">${issues.join(', ')}</div>` : ''}
+      </div>
+      <div class="t-price">
+        <div class="price">${t.price == null ? '-' : won(t.price)}</div>
+        ${bonus && t.price != null ? `<div class="cmp">비교가 ${won(comparePrice(th, t))}<br>가산점 ${bonus}개</div>` : ''}
+      </div>
+      <div class="t-actions">
+        ${link ? `<a class="btn small" href="${h(link)}" target="_blank" rel="noopener noreferrer">링크</a>` : ''}
+        <button type="button" class="btn small" data-action="edit-ticket" data-id="${t.id}" data-fk="t:${t.id}:edit">수정</button>
+        <button type="button" class="btn small danger" data-action="del-ticket" data-id="${t.id}" data-fk="t:${t.id}:del">삭제</button>
+      </div>
+    </article>`;
+}
+
+function renderTicketEditor(th, t) {
+  const note = ui.linkNotes[t.id];
+  const bind = `data-bind="ticket" data-id="${t.id}"`;
+  const legChecks = th.legs.map((l, i) => `
+    <label class="check"><input type="checkbox" data-bind="ticket-leg" data-id="${t.id}" data-leg="${l.id}"${t.legIds.includes(l.id) ? ' checked' : ''} data-fk="t:${t.id}:leg:${l.id}">${i + 1}. ${routeHtml(l)}${l.date ? ` ${fmtDate(l.date)}` : ''}</label>`).join('');
+  return `
+    <article class="ticket editing">
+      <div class="edit-grid">
+        <label class="full">스카이스캐너 링크
+          <input type="url" ${bind} data-field="link" value="${h(t.link)}" placeholder="검색 결과나 항공편 페이지 주소를 붙여 넣으면 구간을 맞춥니다" data-fk="t:${t.id}:link">
+        </label>
+        ${note ? `<p class="full hint">${note}</p>` : ''}
+        <fieldset class="full legs-pick"><legend>포함 구간</legend>${legChecks}</fieldset>
+        <label>항공사<input type="text" list="airline-list" ${bind} data-field="airline" value="${h(t.airline)}" data-fk="t:${t.id}:airline" autocomplete="off"></label>
+        <label>유형
+          <select ${bind} data-field="carrier" data-fk="t:${t.id}:carrier">
+            <option value="FSC"${t.carrier === 'FSC' ? ' selected' : ''}>FSC</option>
+            <option value="LCC"${t.carrier === 'LCC' ? ' selected' : ''}>LCC</option>
+          </select>
+        </label>
+        <label>편명<input type="text" ${bind} data-field="flights" value="${h(t.flights)}" placeholder="OZ1073" data-fk="t:${t.id}:flights" autocomplete="off"></label>
+        <label>운임(원, 이 항공권 전체)<input type="text" inputmode="numeric" ${bind} data-field="price" value="${fmtNum(t.price)}" data-fk="t:${t.id}:price" autocomplete="off"></label>
+        <label class="half">시간과 공항<input type="text" ${bind} data-field="schedule" value="${h(t.schedule)}" placeholder="12/10 16:10 ICN &rarr; 19:00 NRT" data-fk="t:${t.id}:schedule"></label>
+        <label class="half">메모<input type="text" ${bind} data-field="memo" value="${h(t.memo)}" data-fk="t:${t.id}:memo"></label>
+        ${th.hlpBonus ? `<label class="check"><input type="checkbox" ${bind} data-field="hlp"${t.hlp ? ' checked' : ''} data-fk="t:${t.id}:hlp">HLP 공항 이용</label>` : ''}
+        ${th.rule && th.rule.type === 'asianaLast' ? `<label class="check"><input type="checkbox" ${bind} data-field="asianaLast"${t.asianaLast ? ' checked' : ''} data-fk="t:${t.id}:last">${fmtDate(th.rule.date)} 아시아나 마지막 편</label>` : ''}
+      </div>
+      <div class="edit-actions">
+        <button type="button" class="btn small danger" data-action="del-ticket" data-id="${t.id}" data-fk="t:${t.id}:del">삭제</button>
+        <button type="button" class="btn small primary" data-action="done-ticket" data-id="${t.id}" data-fk="t:${t.id}:done">완료</button>
+      </div>
+    </article>`;
+}
+
+function renderTickets(th, s) {
+  const editing = th.tickets.find((t) => t.id === ui.editingTicketId);
+  const bestIds = new Set(s.best ? s.best.tickets.map((t) => t.id) : []);
+  const groups = ticketGroups(th, th.tickets.filter((t) => t !== editing));
+  const body = groups.map((g) => {
+    const lcc = g.tickets.filter((t) => t.carrier === 'LCC' && t.price != null).map((t) => t.price);
+    const nonHlp = g.tickets.filter((t) => !t.hlp && t.price != null).map((t) => t.price);
+    const ctx = { minLcc: lcc.length ? Math.min(...lcc) : null, minNonHlp: nonHlp.length ? Math.min(...nonHlp) : null };
+    const title = g.idxs.length ? g.idxs.map((i) => `${i + 1}. ${routeHtml(th.legs[i])}`).join(', ') : '구간 미지정';
+    return `
+      <div class="group">
+        <h3 class="group-head">${title}</h3>
+        ${g.tickets.map((t) => renderTicket(th, t, bestIds.has(t.id), ctx)).join('')}
+      </div>`;
+  }).join('');
+  const empty = !editing && !groups.length
+    ? '<p class="empty">아직 후보가 없습니다. 구간의 스카이스캐너 링크로 찾아본 뒤 후보를 추가해 주세요.</p>'
+    : '';
+  return `
+    <section class="card">
+      <div class="card-head">
+        <h2>항공권 후보</h2>
+        <button type="button" class="btn small" data-action="add-ticket" data-fk="a:add-ticket">후보 추가</button>
+      </div>
+      ${editing ? renderTicketEditor(th, editing) : ''}
+      ${body}${empty}
+      <p class="hint">비교가는 운임에서 가산점 1개당 ${won(state.settings.bonusAmount)}을 뺀 값입니다. 같은 구간을 덮는 후보끼리는 FSC 가 LCC 보다 구간당 ${won(state.settings.bonusAmount)} 미만으로 비싸면 FSC 가 앞섭니다.</p>
+    </section>`;
+}
+
+function renderExtras(th) {
+  const rows = th.extras.map((x) => `
+    <div class="extra">
+      <label>항목<input type="text" data-bind="extra" data-id="${x.id}" data-field="name" value="${h(x.name)}" data-fk="x:${x.id}:name"></label>
+      <label>금액(원)<input type="text" inputmode="numeric" data-bind="extra" data-id="${x.id}" data-field="amount" value="${fmtNum(x.amount)}" data-fk="x:${x.id}:amount"></label>
+      <button type="button" class="btn small danger" data-action="del-extra" data-id="${x.id}" data-fk="x:${x.id}:del">삭제</button>
+    </div>`).join('');
+  return `
+    <section class="card">
+      <div class="card-head">
+        <h2>기타 비용</h2>
+        <button type="button" class="btn small" data-action="add-extra" data-fk="a:add-extra">항목 추가</button>
+      </div>
+      ${rows ? `<div class="extras">${rows}</div>` : '<p class="empty">항공권과 여권 수수료 말고 더할 비용이 있으면 넣습니다.</p>'}
+    </section>`;
+}
+
+function renderThemeSettings(th) {
+  const mode = th.passportFeeMode;
+  const option = (value, label) => `<option value="${value}"${mode === value ? ' selected' : ''}>${label}</option>`;
+  return `
+    <section class="card">
+      <div class="card-head"><h2>테마 설정</h2></div>
+      <div class="grid">
+        <label>이름<input type="text" data-bind="theme" data-field="name" value="${h(th.name)}" data-fk="th:name"></label>
+        <label>여권 재발급 수수료
+          <select data-bind="theme" data-field="passportFeeMode" data-fk="th:fee">
+            ${option('auto', '자동(기준일 규칙)')}
+            ${option('include', '항상 포함')}
+            ${option('exclude', '항상 제외')}
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" data-bind="theme" data-field="international"${th.international ? ' checked' : ''} data-fk="th:intl">해외 여행</label>
+        <label class="check"><input type="checkbox" data-bind="theme" data-field="hlpBonus"${th.hlpBonus ? ' checked' : ''} data-fk="th:hlp">HLP 가산점 적용</label>
+      </div>
+      <label class="memo">메모<textarea rows="3" data-bind="theme" data-field="memo" data-fk="th:memo">${h(th.memo)}</textarea></label>
+    </section>`;
+}
+
+/* ---------- 그리기 ---------- */
+
+/**
+ * 다시 그리기를 다음 프레임으로 미룬다. 마우스를 누르고 있는 동안에는 떼고 나서 그린다.
+ * <p>
+ * 입력칸을 벗어나며 다시 그리면 누르고 있던 버튼이 바뀌어 클릭이 사라지기 때문이다.
+ */
+function queueRender() {
+  if (pointerHeld) {
+    renderDeferred = true;
+    clearTimeout(pointerTimer);
+    pointerTimer = setTimeout(releasePointer, 800);
+    return;
+  }
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    render();
+  });
+}
+
+function releasePointer() {
+  pointerHeld = false;
+  clearTimeout(pointerTimer);
+  if (renderDeferred) {
+    renderDeferred = false;
+    setTimeout(queueRender, 0);
+  }
+}
+
+/** 전체를 다시 그리고, 그리기 전에 포커스가 있던 입력칸으로 포커스를 돌려준다. */
+function render() {
+  const requested = ui.focusFk;
+  const active = document.activeElement;
+  const fk = requested || (active && root.contains(active) && active.dataset ? active.dataset.fk : null);
+  ui.focusFk = null;
+  root.innerHTML = renderApp();
+  revealActiveTab();
+  if (!fk) return;
+  const el = root.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
+  if (!el) return;
+  el.focus({ preventScroll: !requested });
+  if (requested) el.scrollIntoView({ block: 'nearest' });
+}
+
+/** 좁은 화면에서 탭 줄이 넘치면, 선택한 탭이 가려지지 않게 탭 줄을 옆으로 민다. */
+function revealActiveTab() {
+  const strip = root.querySelector('.tabs');
+  const tab = strip && strip.querySelector('[aria-selected="true"]');
+  if (!tab) return;
+  const left = tab.offsetLeft - strip.offsetLeft;
+  if (left + tab.offsetWidth > strip.clientWidth) strip.scrollLeft = left - 16;
+}
+
+/* ---------- 입력 ---------- */
+
+function applyField(el, committed) {
+  const { bind, id, field } = el.dataset;
+  const th = getTheme();
+  const value = el.type === 'checkbox' ? el.checked : el.value;
+  if (bind === 'setting') {
+    state.settings[field] = field === 'passportCutoff' ? value : (parseAmount(value) ?? 0);
+  } else if (bind === 'theme') {
+    th[field] = value;
+  } else if (bind === 'leg') {
+    const leg = th.legs.find((l) => l.id === id);
+    if (leg) leg[field] = field === 'date' ? value : value.toUpperCase().trim();
+  } else if (bind === 'ticket') {
+    const t = th.tickets.find((k) => k.id === id);
+    if (!t) return;
+    t[field] = field === 'price' ? parseAmount(value) : value;
+    if (committed) afterTicketChange(th, t, field);
+  } else if (bind === 'ticket-leg') {
+    const t = th.tickets.find((k) => k.id === id);
+    if (!t) return;
+    const legId = el.dataset.leg;
+    t.legIds = th.legs.map((l) => l.id).filter((x) => (x === legId ? value : t.legIds.includes(x)));
+  } else if (bind === 'extra') {
+    const x = th.extras.find((k) => k.id === id);
+    if (x) x[field] = field === 'amount' ? (parseAmount(value) ?? 0) : value;
+  }
+}
+
+/** 항공사, 편명, 링크를 다 적은 뒤에만 자동 채우기를 한다. 입력 중에 바꾸면 타이핑과 부딪친다. */
+function afterTicketChange(th, t, field) {
+  if (field === 'airline') {
+    const airline = findAirline(t.airline);
+    if (airline) {
+      t.airline = airline.name;
+      t.carrier = airline.type;
+    }
+  } else if (field === 'flights') {
+    const airline = t.airline.trim() ? null : findAirline(normFlight(t.flights).slice(0, 2));
+    if (airline) {
+      t.airline = airline.name;
+      t.carrier = airline.type;
+    }
+  } else if (field === 'link') {
+    const segments = parseSkyscanner(t.link);
+    if (!segments) {
+      delete ui.linkNotes[t.id];
+      return;
+    }
+    const read = segments.map((s) => `${h(s.from)} &rarr; ${h(s.to)} ${fmtDate(s.date)}`).join(', ');
+    const ids = matchLegs(th, segments);
+    if (ids.length) t.legIds = th.legs.map((l) => l.id).filter((x) => ids.includes(x));
+    t.hlp = segments.some((s) => s.from === 'HLP' || s.to === 'HLP');
+    ui.linkNotes[t.id] = ids.length
+      ? `링크에서 읽은 일정: ${read}. 구간 ${ids.map((x) => legIndex(th, x) + 1).sort((a, b) => a - b).join(', ')}에 맞췄습니다.`
+      : `링크에서 읽은 일정(${read})과 맞는 구간이 없습니다. 구간은 직접 골라 주세요.`;
+  }
+}
+
+function deleteLeg(th, legId) {
+  const used = th.tickets.filter((t) => t.legIds.includes(legId)).length;
+  if (used && !confirm(`이 구간을 쓰는 후보 ${used}개에서도 이 구간이 빠집니다. 구간을 지울까요?`)) return;
+  th.legs = th.legs.filter((l) => l.id !== legId);
+  th.tickets.forEach((t) => { t.legIds = t.legIds.filter((x) => x !== legId); });
+  commit();
+}
+
+/** 편집을 닫는다. 아무것도 적지 않은 새 후보는 지운다. */
+function closeEditing() {
+  const id = ui.editingTicketId;
+  ui.editingTicketId = null;
+  if (!id) return;
+  delete ui.linkNotes[id];
+  state.themes.forEach((th) => {
+    const t = th.tickets.find((k) => k.id === id);
+    if (t && isEmptyTicket(t)) th.tickets = th.tickets.filter((k) => k !== t);
+  });
+}
+
+function stamp() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
+function downloadText(text, filename) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function onClick(e) {
+  const el = e.target.closest('[data-action]');
+  if (!el || !root.contains(el)) return;
+  const th = getTheme();
+  const id = el.dataset.id;
+  switch (el.dataset.action) {
+    case 'tab':
+      closeEditing();
+      state.activeThemeId = id;
+      commit();
+      break;
+    case 'toggle-settings':
+      ui.settingsOpen = !ui.settingsOpen;
+      queueRender();
+      break;
+    case 'export':
+      downloadText(JSON.stringify(state, null, 2), `yearend-trip-plan-${stamp()}.json`);
+      break;
+    case 'import':
+      importInput.value = '';
+      importInput.click();
+      break;
+    case 'add-leg': {
+      const last = th.legs[th.legs.length - 1];
+      const leg = newLeg(last ? last.to : '', '');
+      th.legs.push(leg);
+      ui.focusFk = `l:${leg.id}:to`;
+      commit();
+      break;
+    }
+    case 'del-leg':
+      deleteLeg(th, id);
+      break;
+    case 'add-ticket': {
+      closeEditing();
+      const t = newTicket({ legIds: el.dataset.leg ? [el.dataset.leg] : [] });
+      th.tickets.push(t);
+      ui.editingTicketId = t.id;
+      ui.focusFk = `t:${t.id}:link`;
+      commit();
+      break;
+    }
+    case 'edit-ticket':
+      closeEditing();
+      ui.editingTicketId = id;
+      ui.focusFk = `t:${id}:airline`;
+      commit();
+      break;
+    case 'done-ticket':
+      closeEditing();
+      commit();
+      break;
+    case 'del-ticket': {
+      const t = th.tickets.find((k) => k.id === id);
+      if (t && !isEmptyTicket(t) && !confirm(`${ticketLabel(t)} 후보를 지울까요?`)) return;
+      th.tickets = th.tickets.filter((k) => k.id !== id);
+      if (ui.editingTicketId === id) ui.editingTicketId = null;
+      commit();
+      break;
+    }
+    case 'select-best': {
+      const best = bestCombo(th);
+      if (!best) return;
+      const ids = new Set(best.tickets.map((t) => t.id));
+      th.tickets.forEach((t) => { t.selected = ids.has(t.id); });
+      commit();
+      break;
+    }
+    case 'clear-selection':
+      th.tickets.forEach((t) => { t.selected = false; });
+      commit();
+      break;
+    case 'add-extra': {
+      const x = { id: uid(), name: '', amount: 0 };
+      th.extras.push(x);
+      ui.focusFk = `x:${x.id}:name`;
+      commit();
+      break;
+    }
+    case 'del-extra':
+      th.extras = th.extras.filter((x) => x.id !== id);
+      commit();
+      break;
+    case 'download-unreadable':
+      if (ui.loadProblem) downloadText(ui.loadProblem.raw, `yearend-trip-plan-unreadable-${stamp()}.json`);
+      break;
+    case 'dismiss-load-problem':
+      ui.loadProblem = null;
+      queueRender();
+      break;
+    default:
+      break;
+  }
+}
+
+/** 글자를 칠 때마다 저장만 하고, 칸을 벗어날 때 다시 그린다. */
+function onInput(e) {
+  const el = e.target;
+  if (!el.dataset || !el.dataset.bind) return;
+  if (el.type === 'checkbox' || el.type === 'date' || el.tagName === 'SELECT') return;
+  applyField(el, false);
+  save();
+}
+
+function onChange(e) {
+  const el = e.target;
+  if (!el.dataset || !el.dataset.bind) return;
+  applyField(el, true);
+  commit();
+}
+
+function onImportFile() {
+  const file = importInput.files && importInput.files[0];
+  if (!file) return;
+  file.text().then((text) => {
+    let next;
+    try {
+      next = normalizeState(JSON.parse(text));
+    } catch (e) {
+      alert(`불러오지 못했습니다: ${errorText(e)}`);
+      return;
+    }
+    if (!confirm('지금 내용을 이 파일의 내용으로 바꿉니다. 지금 내용이 필요하면 취소하고 먼저 JSON 내보내기로 받아 두세요. 계속할까요?')) return;
+    state = next;
+    ui.editingTicketId = null;
+    ui.linkNotes = {};
+    commit();
+  }, (e) => alert(`파일을 읽지 못했습니다: ${errorText(e)}`));
+}
+
+/** 같은 페이지를 다른 탭에서도 열어 두면, 그 탭에서 저장한 내용으로 맞춘다. */
+function onStorage(e) {
+  if (e.key !== STORAGE_KEY || e.newValue == null) return;
+  try {
+    state = normalizeState(JSON.parse(e.newValue));
+    queueRender();
+  } catch (ignored) {
+    // 다른 탭이 쓴 값을 읽지 못하면 이 탭의 내용을 그대로 둔다
+  }
+}
+
+root.addEventListener('click', onClick);
+root.addEventListener('input', onInput);
+root.addEventListener('change', onChange);
+importInput.addEventListener('change', onImportFile);
+window.addEventListener('storage', onStorage);
+document.addEventListener('pointerdown', () => { pointerHeld = true; }, true);
+document.addEventListener('pointerup', releasePointer, true);
+document.addEventListener('pointercancel', releasePointer, true);
+window.addEventListener('blur', releasePointer);
+
+document.getElementById('airline-list').innerHTML = AIRLINES
+  .map((a) => `<option value="${h(a.name)}">${a.code} ${a.type}</option>`).join('');
+state = loadState();
+render();
+// 처음 연 상태도 바로 저장해 구간 id 를 고정한다. 읽지 못한 원본이 있으면 열기만 해서는 덮지 않는다.
+if (!ui.loadProblem && !ui.saveError) save();
+</script>
+</body>
+</html>
