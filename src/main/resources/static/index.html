@@ -877,6 +877,11 @@ function ticketIssues(th, t) {
   return issues;
 }
 
+/** 아시아나항공 마지막 운항(라스트 런)을 타는 테마인지. 고정 조건(도쿄 복편, 제주 마지막 편)이 있는 테마가 그렇다. */
+function isLastRun(th) {
+  return th.rule != null;
+}
+
 /** 테마의 고정 조건(도쿄 복편, 제주 마지막 편)을 주어진 항공권들이 채우는지 본다. */
 function ruleStatus(th, tickets) {
   const r = th.rule;
@@ -1267,7 +1272,7 @@ function renderTab(t, s) {
   const warn = s.basis && !s.basis.ok;
   return `
     <button type="button" role="tab" class="tab" aria-selected="${active}" data-action="tab" data-id="${h(t.id)}" data-fk="tab:${h(t.id)}">
-      <span class="tab-name">${h(t.name)}</span>
+      <span class="tab-name">${h(t.name)}${isLastRun(t) ? ' <span class="badge accent">라스트 런</span>' : ''}</span>
       <span class="tab-total${warn ? ' warn' : ''}"${warn ? ' title="확인할 것이 있습니다"' : ''}>${s.total == null ? '계산 전' : won(s.total)}</span>
     </button>`;
 }
@@ -1327,7 +1332,7 @@ function renderSummary(th, s) {
     .concat(dateWarnings(th))
     .concat(s.missingRates.map((code) => `${h(code)} 환율이 비어 있어 기타 비용의 그 항목을 0원으로 셉니다`));
   const foot = [];
-  if (s.rule) foot.push(`<div class="status-line ${s.rule.ok ? 'ok' : 'bad'}">${s.rule.ok ? '조건 충족' : '조건 미충족'}: ${s.rule.text}</div>`);
+  if (s.rule) foot.push(`<div class="status-line ${s.rule.ok ? 'ok' : 'bad'}">아시아나 라스트 런 ${s.rule.ok ? '조건 충족' : '조건 미충족'}: ${s.rule.text}</div>`);
   if (warnings.length) foot.push(`<ul class="problems">${warnings.map((w) => `<li>${w}</li>`).join('')}</ul>`);
   if (s.best) {
     foot.push(`<p class="combo">추천 조합: ${comboHtml(th, s.best.tickets)}<br><span class="muted">실제 운임 ${won(s.best.price)}, 가산점 반영 비교가 ${won(s.best.compare)}</span></p>`);
