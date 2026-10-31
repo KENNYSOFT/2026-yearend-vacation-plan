@@ -75,7 +75,7 @@ graalvmNative {
     binaries {
         named("main") {
             // Containerfile 이 이 이름으로 COPY 한다.
-            imageName = "trip-plan"
+            imageName = "26yvp"
         }
     }
 }

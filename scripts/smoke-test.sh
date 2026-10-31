@@ -4,11 +4,11 @@
 # JVM 테스트로는 잡히지 않는 native 전용 결함(직렬화 메타데이터 누락 등)을 배포 전에 걸러내는
 # 것이 목적이다. 계획을 덮어쓰므로 시험용 DB(TRIP_DB_* 환경변수)에서만 돌린다.
 #
-# 사용법: BINARY=build/native/nativeCompile/trip-plan ./scripts/smoke-test.sh
-#         APP_CMD="java -jar build/libs/trip-plan-0.0.1-SNAPSHOT.jar" ./scripts/smoke-test.sh  (JVM 으로 볼 때)
+# 사용법: BINARY=build/native/nativeCompile/26yvp ./scripts/smoke-test.sh
+#         APP_CMD="java -jar build/libs/26yvp-0.0.1-SNAPSHOT.jar" ./scripts/smoke-test.sh  (JVM 으로 볼 때)
 set -eu
 
-BINARY="${BINARY:-build/native/nativeCompile/trip-plan}"
+BINARY="${BINARY:-build/native/nativeCompile/26yvp}"
 APP_CMD="${APP_CMD:-$BINARY}"
 PORT="${PORT:-18080}"
 BASE="http://127.0.0.1:$PORT"

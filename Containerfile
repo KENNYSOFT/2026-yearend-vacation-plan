@@ -10,8 +10,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /data/static
 
-COPY trip-plan /app/trip-plan
+COPY 26yvp /app/26yvp
 
 EXPOSE 8080
 
-ENTRYPOINT ["/app/trip-plan"]
+ENTRYPOINT ["/app/26yvp"]

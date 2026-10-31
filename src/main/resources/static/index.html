@@ -584,7 +584,7 @@ function serverFetch(url, options = {}) {
     const signal = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(REQUEST_TIMEOUT_MS) : undefined;
     return fetch(url, Object.assign({}, options, { credentials: 'same-origin', headers, signal }));
   };
-  if (navigator.locks) return navigator.locks.request('trip-plan-server', send);
+  if (navigator.locks) return navigator.locks.request('26yvp-server', send);
   const run = serverQueue.then(send);
   serverQueue = run.catch(() => null);
   return run;

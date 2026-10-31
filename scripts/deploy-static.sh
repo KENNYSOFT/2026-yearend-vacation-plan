@@ -8,7 +8,7 @@
 set -eu
 
 HOST="${1:-${TRIP_SSH_HOST:-ampere}}"
-REMOTE_DIR="${TRIP_REMOTE_STATIC:-~/trip-plan/static}"
+REMOTE_DIR="${TRIP_REMOTE_STATIC:-~/26yvp/static}"
 LOCAL_DIR="$(dirname "$0")/../src/main/resources/static"
 
 [ -f "$LOCAL_DIR/index.html" ] || {

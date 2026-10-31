@@ -39,7 +39,7 @@
 JDK 25 와 MySQL 8.4 가 필요하다. 설정은 환경변수로 주입한다(기본값이 없어 미주입 시 기동 실패).
 
 ```sh
-export TRIP_DB_URL='jdbc:mysql://127.0.0.1:3306/trip_plan?connectionTimeZone=UTC'
+export TRIP_DB_URL='jdbc:mysql://127.0.0.1:3306/26yvp?connectionTimeZone=UTC'
 export TRIP_DB_USER='...'
 export TRIP_DB_PASSWORD='...'
 export TRIP_AUTH_USERNAME='dev'
@@ -58,7 +58,7 @@ export TRIP_REMEMBER_ME_KEY='local-dev-key'
 
 ```sh
 ./gradlew bootJar
-APP_CMD="java -jar build/libs/trip-plan-0.0.1-SNAPSHOT.jar" ./scripts/smoke-test.sh
+APP_CMD="java -jar build/libs/26yvp-0.0.1-SNAPSHOT.jar" ./scripts/smoke-test.sh
 ```
 
 빌드 스캔은 CI 에서만 게시된다. 로컬에서 필요하면 `CI=true ./gradlew build`.
@@ -79,33 +79,33 @@ httpd, Podman, `podman-restart.service` 가 이미 갖춰진 서버에 아래만
 
 | 포트 | 용도 |
 |---|---|
-| 8083 | trip-plan (루프백 전용) |
-| 3307 | trip-mysql (루프백 전용) |
+| 8083 | 26yvp (루프백 전용) |
+| 3307 | 26yvp-mysql (루프백 전용) |
 
 ## 3. 시크릿 파일
 
 비밀번호를 `podman run -e` 로 넘기면 shell history 와 `ps` 에 남으므로 env 파일로만 다룬다. rootless podman 이라 파일 소유자는 컨테이너를 실행하는 사용자(`opc`)여야 한다.
 
 ```sh
-mkdir -p ~/.config/trip-plan && chmod 700 ~/.config/trip-plan
+mkdir -p ~/.config/26yvp && chmod 700 ~/.config/26yvp
 
 APP_PW=$(openssl rand -hex 24); ROOT_PW=$(openssl rand -hex 24)
-cat > ~/.config/trip-plan/mysql.env <<EOF
+cat > ~/.config/26yvp/mysql.env <<EOF
 MYSQL_ROOT_PASSWORD=$ROOT_PW
-MYSQL_DATABASE=trip_plan
-MYSQL_USER=trip_plan
+MYSQL_DATABASE=26yvp
+MYSQL_USER=26yvp
 MYSQL_PASSWORD=$APP_PW
 EOF
-cat > ~/.config/trip-plan/env <<EOF
+cat > ~/.config/26yvp/env <<EOF
 SERVER_PORT=8083
 SERVER_ADDRESS=127.0.0.1
-TRIP_DB_URL=jdbc:mysql://127.0.0.1:3307/trip_plan?connectionTimeZone=UTC
-TRIP_DB_USER=trip_plan
+TRIP_DB_URL=jdbc:mysql://127.0.0.1:3307/26yvp?connectionTimeZone=UTC
+TRIP_DB_USER=26yvp
 TRIP_DB_PASSWORD=$APP_PW
 TRIP_AUTH_USERNAME=kenny
 TRIP_REMEMBER_ME_KEY=$(openssl rand -hex 32)
 EOF
-chmod 600 ~/.config/trip-plan/env ~/.config/trip-plan/mysql.env; unset APP_PW ROOT_PW
+chmod 600 ~/.config/26yvp/env ~/.config/26yvp/mysql.env; unset APP_PW ROOT_PW
 ```
 
 `MYSQL_PASSWORD` 와 `TRIP_DB_PASSWORD` 는 같은 값이어야 하므로 셸 변수로 두 파일에 한 번에 넣는다. 암호에 특수문자를 쓰지 않는다 - `#` 은 `--env-file` 이 주석으로 읽고, `${` 는 Spring 이 placeholder 로 다시 해석하며, 백슬래시와 따옴표는 MySQL 계정 생성 SQL 을 깨뜨린다. `openssl rand -hex 24` 는 영숫자 48자라 충분하다.
@@ -114,7 +114,7 @@ chmod 600 ~/.config/trip-plan/env ~/.config/trip-plan/mysql.env; unset APP_PW RO
 
 ```sh
 podman run --rm -it ghcr.io/kennysoft/2026-yearend-vacation-plan:latest --generate-password-hash
-printf 'TRIP_AUTH_PASSWORD_HASH=%s\n' '<출력된 {argon2}... 한 줄>' >> ~/.config/trip-plan/env
+printf 'TRIP_AUTH_PASSWORD_HASH=%s\n' '<출력된 {argon2}... 한 줄>' >> ~/.config/26yvp/env
 ```
 
 `TRIP_REMEMBER_ME_KEY` 를 바꾸면 기존 자동 로그인이 전부 무효가 되므로 한 번 정하면 유지한다.
@@ -124,29 +124,29 @@ printf 'TRIP_AUTH_PASSWORD_HASH=%s\n' '<출력된 {argon2}... 한 줄>' >> ~/.co
 `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` 로 첫 기동 때 DB 와 앱 계정이 만들어지고, 테이블은 앱이 처음 뜰 때 Flyway 가 만든다. 수동 SQL 은 없다.
 
 ```sh
-podman run -d --name trip-mysql --network=host --restart=always \
-  -v trip-mysql-data:/var/lib/mysql \
-  --env-file ~/.config/trip-plan/mysql.env \
+podman run -d --name 26yvp-mysql --network=host --restart=always \
+  -v 26yvp-mysql-data:/var/lib/mysql \
+  --env-file ~/.config/26yvp/mysql.env \
   docker.io/library/mysql:8.4 \
   --port=3307 --bind-address=127.0.0.1 --mysqlx=OFF \
   --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
 
-podman logs trip-mysql 2>&1 | grep -m1 "ready for connections.*port: 3307"
+podman logs 26yvp-mysql 2>&1 | grep -m1 "ready for connections.*port: 3307"
 ```
 
 - `--port=3307`: 같은 서버의 다른 MySQL 과 겹치지 않게 기본 포트 3306 을 피한다.
 - `--bind-address=127.0.0.1` 이 외부 노출을 막는 유일한 장치다. host 네트워크에는 publish 개념이 없다.
 - `--mysqlx=OFF`: X 프로토콜은 `--bind-address` 를 따르지 않고 모든 인터페이스의 33060 에 열린다. 이 앱은 쓰지 않으므로 끈다.
 - 첫 기동은 DB 초기화로 십수 초 걸린다. 준비 완료를 확인한 뒤 앱을 띄운다(먼저 뜨면 접속 실패로 재시작을 반복한다).
-- 암호를 바꿨으면 `podman rm -f trip-mysql && podman volume rm trip-mysql-data` 로 volume 을 지워야 반영된다(첫 기동에만 계정을 만든다).
+- 암호를 바꿨으면 `podman rm -f 26yvp-mysql && podman volume rm 26yvp-mysql-data` 로 volume 을 지워야 반영된다(첫 기동에만 계정을 만든다).
 
 ## 5. 앱 컨테이너
 
 ```sh
-mkdir -p ~/trip-plan/static
-podman run -d --name trip-plan --network=host --restart=always \
-  -v ~/trip-plan/static:/data/static:Z \
-  --env-file ~/.config/trip-plan/env \
+mkdir -p ~/26yvp/static
+podman run -d --name 26yvp --network=host --restart=always \
+  -v ~/26yvp/static:/data/static:Z \
+  --env-file ~/.config/26yvp/env \
   ghcr.io/kennysoft/2026-yearend-vacation-plan:latest
 ```
 
@@ -183,7 +183,7 @@ curl -s http://127.0.0.1:8083/actuator/health
 curl -s -o /dev/null -w '%{http_code}\n' https://26yvp.kennysoft.kr/
 ```
 
-`{"status":"UP"}` 이면 DB 연결까지 정상이다. 실패하면 `podman logs trip-plan` 을 먼저 본다.
+`{"status":"UP"}` 이면 DB 연결까지 정상이다. 실패하면 `podman logs 26yvp` 을 먼저 본다.
 
 ---
 
@@ -212,20 +212,20 @@ HTML/JS/CSS 는 이미지 밖 볼륨에서 먼저 찾으므로 native 재빌드�
 
 ## 백업
 
-DB 덤프를 압축해 `~/backup/trip-plan` 에 남기고 30일이 지난 파일을 지운다([scripts/backup.sh](./scripts/backup.sh)). 비밀번호를 명령줄에 노출하지 않고 컨테이너 환경변수를 그대로 쓰며, 덤프가 비면 실패로 끝낸다. 위치와 보관 기간은 `TRIP_BACKUP_DIR`, `TRIP_BACKUP_KEEP_DAYS` 로 바꾼다.
+DB 덤프를 압축해 `~/backup/26yvp` 에 남기고 30일이 지난 파일을 지운다([scripts/backup.sh](./scripts/backup.sh)). 비밀번호를 명령줄에 노출하지 않고 컨테이너 환경변수를 그대로 쓰며, 덤프가 비면 실패로 끝낸다. 위치와 보관 기간은 `TRIP_BACKUP_DIR`, `TRIP_BACKUP_KEEP_DAYS` 로 바꾼다.
 
 서버에는 저장소가 없으므로 스크립트를 올린 뒤 사용자 crontab 에 등록한다(rootless podman 이라 root crontab 이 아니다).
 
 ```sh
-scp scripts/backup.sh ampere:trip-plan/backup.sh
-ssh ampere 'chmod 700 ~/trip-plan/backup.sh; (crontab -l 2>/dev/null; echo "10 4 * * * $HOME/trip-plan/backup.sh >> $HOME/backup/trip-plan.log 2>&1") | crontab -'
+scp scripts/backup.sh ampere:26yvp/backup.sh
+ssh ampere 'chmod 700 ~/26yvp/backup.sh; (crontab -l 2>/dev/null; echo "10 4 * * * $HOME/26yvp/backup.sh >> $HOME/backup/26yvp.log 2>&1") | crontab -'
 ```
 
 복원:
 
 ```sh
-gunzip -c trip-plan-<타임스탬프>.sql.gz \
-  | podman exec -i trip-mysql sh -c 'exec mysql -u root -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
+gunzip -c 26yvp-<타임스탬프>.sql.gz \
+  | podman exec -i 26yvp-mysql sh -c 'exec mysql -u root -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
 ```
 
 ## 재생성이 스토리지 정리에서 막히면
@@ -235,6 +235,6 @@ rootless overlay 에서 `podman rm -f` 가 `replacing mount point ... file exist
 1. `podman unshare mount | grep <레이어해시>` 로 마운트가 남았는지 본다
 2. 남아 있으면 `podman unshare umount <merged>`
 3. `podman unshare rm -rf <merged>` - 오버레이가 합쳐 보여주던 뷰라 데이터가 아니다(DB 는 volume 에 있다)
-4. `podman rm --storage -f trip-plan` 으로 레코드를 걷어내고 다시 `run`
+4. `podman rm --storage -f 26yvp` 으로 레코드를 걷어내고 다시 `run`
 
 3 을 건너뛰면 4 도 같은 오류로 실패한다. `podman system reset` 은 다른 컨테이너까지 날리므로 쓰지 않는다.

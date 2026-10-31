@@ -1,5 +1,5 @@
 #!/bin/sh
-# trip-plan 배포 - CI 통과를 확인하고 이미지와 화면을 함께 올린다.
+# 26yvp 배포 - CI 통과를 확인하고 이미지와 화면을 함께 올린다.
 #
 # push 는 하지 않는다. 미push 커밋이 있으면 알리고 멈춘다 (무엇을 배포하는지가 분명해야 한다).
 #
@@ -12,7 +12,7 @@ set -eu
 HOST="${TRIP_SSH_HOST:-ampere}"
 REPO="${TRIP_GH_REPO:-KENNYSOFT/2026-yearend-vacation-plan}"
 IMAGE="${TRIP_IMAGE:-ghcr.io/kennysoft/2026-yearend-vacation-plan:latest}"
-CONTAINER="${TRIP_CONTAINER:-trip-plan}"
+CONTAINER="${TRIP_CONTAINER:-26yvp}"
 HEALTH_URL="${TRIP_HEALTH_URL:-http://127.0.0.1:8083/actuator/health}"
 SCRIPT_DIR="$(dirname "$0")"
 
@@ -111,10 +111,10 @@ if podman ps -a --storage --format '{{.Names}}' 2>/dev/null | grep -qx "$CONTAIN
   }
 fi
 
-mkdir -p ~/trip-plan/static
+mkdir -p ~/26yvp/static
 podman run -d --name "$CONTAINER" --network=host --restart=always \
-  -v ~/trip-plan/static:/data/static:Z \
-  --env-file ~/.config/trip-plan/env \
+  -v ~/26yvp/static:/data/static:Z \
+  --env-file ~/.config/26yvp/env \
   "$IMAGE" >/dev/null
 echo "  컨테이너 재생성 완료"
 REMOTE

@@ -8,7 +8,7 @@
  * 다시 연결되면 올린다.
  */
 
-const CACHE = 'trip-plan-v1';
+const CACHE = '26yvp-v1';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {

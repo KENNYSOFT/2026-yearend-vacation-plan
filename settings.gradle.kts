@@ -22,4 +22,4 @@ develocity {
     }
 }
 
-rootProject.name = "trip-plan"
+rootProject.name = "26yvp"

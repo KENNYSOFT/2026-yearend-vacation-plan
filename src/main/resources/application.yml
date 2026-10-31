@@ -1,6 +1,6 @@
 spring:
   application:
-    name: trip-plan
+    name: 26yvp
 
   # 필수 설정은 기본값을 두지 않는다. 미주입 시 기동이 실패해야 한다 (fail-fast).
   datasource:
