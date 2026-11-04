@@ -223,8 +223,11 @@ const ENTRY_COSTS = {
   ],
 };
 
-/** 도쿄 테마의 복편으로 고정한 항공편. 출발, 도착은 이 편의 실제 공항이다. */
-const TOKYO_RETURN = { flight: 'OZ1073', from: 'NRT', to: 'ICN', date: '2026-12-16' };
+/** 도쿄 테마의 복편으로 고정한 항공편. 출발, 도착은 이 편의 실제 공항이고 departs 는 현지 출발 시각이다. */
+const TOKYO_RETURN = { flight: 'OZ1073', from: 'NRT', to: 'ICN', date: '2026-12-16', departs: '20:00' };
+
+/** 고정편만 보이게 거는 스카이스캐너 출발 시각 필터의 폭(분). 출발 시각 앞뒤로 이만큼만 남긴다. */
+const FIXED_FLIGHT_WINDOW_MINUTES = 15;
 
 /** 화면에 보여 줄 공항과 도시 이름. 키는 스카이스캐너 코드다. */
 const PLACES = {
@@ -1080,11 +1083,29 @@ function toKrw(amount, code) {
 
 /* ---------- 스카이스캐너 ---------- */
 
-function skyscannerUrl(from, to, date, returnDate) {
+/**
+ * 스카이스캐너 검색 주소를 만든다. filter 가 있으면 그 항공사만, 그 출발 시각 범위만 보이게 건다.
+ * airlines 는 남길 항공사의 스카이스캐너 번호이고, departure-times 는 자정부터 센 분으로 "가장 이른-가장 늦은" 이다.
+ */
+function skyscannerUrl(from, to, date, returnDate, filter) {
   const parts = [from, to, yymmdd(date)];
   if (returnDate) parts.push(yymmdd(returnDate));
   const path = parts.map((p) => encodeURIComponent(p.toLowerCase())).join('/');
-  return `https://www.skyscanner.co.kr/transport/flights/${path}/?adultsv2=1&cabinclass=economy&childrenv2=&rtn=${returnDate ? 1 : 0}`;
+  const url = `https://www.skyscanner.co.kr/transport/flights/${path}/?adultsv2=1&cabinclass=economy&childrenv2=&rtn=${returnDate ? 1 : 0}`;
+  return filter ? `${url}&airlines=${filter.airlines}&departure-times=${filter.departureTimes}` : url;
+}
+
+/** 고정편이 있는 구간이면 그 편만 보이는 필터를 만든다. 항공사와 출발 시각을 모르는 편이면 null 이다. */
+function fixedFlightFilter(th, leg) {
+  const r = th.rule;
+  if (!r || r.type !== 'fixedFlight' || r.legId !== leg.id || r.flight !== TOKYO_RETURN.flight) return null;
+  const airline = AIRLINES.find((a) => a.code === normFlight(r.flight).slice(0, 2));
+  if (!airline) return null;
+  const [hour, minute] = TOKYO_RETURN.departs.split(':').map(Number);
+  const departs = hour * 60 + minute;
+  const earliest = Math.max(0, departs - FIXED_FLIGHT_WINDOW_MINUTES);
+  const latest = Math.min(1439, departs + FIXED_FLIGHT_WINDOW_MINUTES);
+  return { airlines: airline.sky, departureTimes: `${earliest}-${latest}` };
 }
 
 /** 스카이스캐너 주소에서 노선과 날짜를 읽는다. 편도면 1개, 왕복이면 2개를 돌려준다. */
@@ -1505,14 +1526,16 @@ function renderSummary(th, s) {
     </section>`;
 }
 
-function searchLinks(leg) {
+function searchLinks(th, leg) {
   if (!leg.date) return '<span class="muted small">날짜를 넣으면 스카이스캐너 링크가 생깁니다</span>';
   const froms = splitCodes(leg.from);
   const tos = splitCodes(leg.to);
   const pairs = [];
   froms.forEach((f) => tos.forEach((t) => pairs.push([f, t])));
   const many = pairs.length > 1;
-  return pairs.map(([f, t]) => `<a class="btn small sky" href="${h(skyscannerUrl(f, t, leg.date))}" target="_blank" rel="noopener noreferrer">스카이스캐너${many ? ` ${h(f)} &rarr; ${h(t)}` : ''}</a>`).join('');
+  const filter = fixedFlightFilter(th, leg);
+  const only = filter ? ` (${h(th.rule.flight)}만)` : '';
+  return pairs.map(([f, t]) => `<a class="btn small sky" href="${h(skyscannerUrl(f, t, leg.date, null, filter))}" target="_blank" rel="noopener noreferrer">스카이스캐너${many ? ` ${h(f)} &rarr; ${h(t)}` : ''}${only}</a>`).join('');
 }
 
 /** 구간이 2개이고 서로 반대 방향이면 왕복 검색 링크를 만든다. */
@@ -1544,7 +1567,7 @@ function renderLegs(th) {
           </div>
           <div class="leg-names">${h(placeName(l.from))} &rarr; ${h(placeName(l.to))}${l.date ? ` / ${fmtDate(l.date)}` : ''}</div>
           <div class="leg-actions">
-            ${searchLinks(l)}
+            ${searchLinks(th, l)}
             <button type="button" class="btn small" data-action="add-ticket" data-leg="${l.id}" data-fk="l:${l.id}:add">이 구간 후보 추가</button>
             ${tail}
           </div>
