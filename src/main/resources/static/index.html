@@ -239,29 +239,55 @@ const PLACES = {
 /** 스카이스캐너 도시 코드가 묶는 공항. 붙여 넣은 링크를 구간에 맞출 때 쓴다. */
 const CITY_AIRPORTS = { SELA: ['ICN', 'GMP'], TYOA: ['HND', 'NRT'], JKTA: ['CGK', 'HLP'] };
 
-/** 항공사를 넣으면 FSC, LCC 를 자동으로 고른다. 목록에 없는 항공사는 직접 고른다. */
+/** 스카이스캐너가 항공편 링크에 공항 코드 대신 적는 번호. 이 계획의 노선에 나오는 공항만 둔다. */
+const SKY_PLACES = {
+  95673659: 'ICN', 128668604: 'GMP', 128668889: 'NRT', 128667143: 'HND', 95673375: 'SIN',
+  95673340: 'CGK', 104120220: 'HLP', 95673809: 'DPS', 128668104: 'CJU',
+};
+
+/**
+ * 항공사를 넣으면 FSC, LCC 를 자동으로 고른다. 목록에 없거나 type 이 null 인 항공사는 직접 고른다.
+ * <p>
+ * name 은 스카이스캐너 화면의 표기 그대로이고, aliases 는 예전 이름처럼 따로 쳐도 찾게 할 이름이다.
+ * sky 는 스카이스캐너가 링크와 항공사 필터에 쓰는 항공사 번호다.
+ */
 const AIRLINES = [
-  { name: '대한항공', code: 'KE', type: 'FSC' },
-  { name: '아시아나항공', code: 'OZ', type: 'FSC' },
-  { name: '싱가포르항공', code: 'SQ', type: 'FSC' },
-  { name: '가루다인도네시아', code: 'GA', type: 'FSC' },
-  { name: '바틱에어', code: 'ID', type: 'FSC' },
-  { name: '일본항공', code: 'JL', type: 'FSC' },
-  { name: '전일본공수', code: 'NH', type: 'FSC' },
-  { name: '제주항공', code: '7C', type: 'LCC' },
-  { name: '진에어', code: 'LJ', type: 'LCC' },
-  { name: '티웨이항공', code: 'TW', type: 'LCC' },
-  { name: '에어부산', code: 'BX', type: 'LCC' },
-  { name: '에어서울', code: 'RS', type: 'LCC' },
-  { name: '이스타항공', code: 'ZE', type: 'LCC' },
-  { name: '에어프레미아', code: 'YP', type: 'LCC' },
-  { name: '스쿠트', code: 'TR', type: 'LCC' },
-  { name: '인도네시아 에어아시아', code: 'QZ', type: 'LCC' },
-  { name: '라이온에어', code: 'JT', type: 'LCC' },
-  { name: '시티링크', code: 'QG', type: 'LCC' },
-  { name: '수퍼에어젯', code: 'IU', type: 'LCC' },
-  { name: '피치항공', code: 'MM', type: 'LCC' },
-  { name: '집에어', code: 'ZG', type: 'LCC' },
+  { name: '대한항공', code: 'KE', type: 'FSC', sky: '-32128' },
+  { name: '아시아나항공', code: 'OZ', type: 'FSC', sky: '-32558' },
+  { name: '싱가포르항공', code: 'SQ', type: 'FSC', sky: '-31876' },
+  { name: '가루다 인도네시아 항공', code: 'GA', type: 'FSC', sky: '-32283', aliases: ['가루다인도네시아'] },
+  { name: '바틱 에어', code: 'ID', type: 'FSC', sky: '-32516', aliases: ['바틱에어'] },
+  { name: '바틱에어 말레이시아', code: 'OD', type: 'FSC', sky: '-32076' },
+  { name: '일본항공', code: 'JL', type: 'FSC', sky: '-32184' },
+  { name: 'ANA', code: 'NH', type: 'FSC', sky: '-32571', aliases: ['전일본공수'] },
+  { name: '에티오피아 항공사', code: 'ET', type: 'FSC', sky: '-32340', aliases: ['에티오피아항공'] },
+  { name: '제주항공', code: '7C', type: 'LCC', sky: '-32179' },
+  { name: '진에어', code: 'LJ', type: 'LCC', sky: '-32161' },
+  { name: '트리니티 항공', code: 'TW', type: 'LCC', sky: '-31731', aliases: ['티웨이항공', '티웨이'] },
+  { name: '에어부산', code: 'BX', type: 'LCC', sky: '-32698' },
+  { name: '에어서울', code: 'RS', type: 'LCC', sky: '-31158' },
+  { name: '이스타항공', code: 'ZE', type: 'LCC', sky: '-32361' },
+  { name: '에어프레미아', code: 'YP', type: 'LCC', sky: '-30750' },
+  { name: '파라타항공', code: 'WE', type: null, sky: '-30742' },
+  { name: '스쿠트 항공', code: 'TR', type: 'LCC', sky: '-31757', aliases: ['스쿠트'] },
+  { name: '에어아시아', code: 'AK', type: 'LCC', sky: '-32611' },
+  { name: '인도네시아 에어아시아', code: 'QZ', type: 'LCC', sky: '-32211' },
+  { name: '라이온 에어', code: 'JT', type: 'LCC', sky: '-32097', aliases: ['라이온에어'] },
+  { name: '시티링크', code: 'QG', type: 'LCC', sky: '-32433' },
+  { name: '슈퍼 에어젯', code: 'IU', type: 'LCC', sky: '-30749', aliases: ['수퍼에어젯'] },
+  { name: '트랜스누사', code: '8B', type: 'LCC', sky: '-31345' },
+  { name: '펠리타항공서비스', code: 'IP', type: null, sky: '-31971' },
+  { name: '남에어', code: 'IN', type: null, sky: '-31265' },
+  { name: '수르위자야항공', code: 'SJ', type: null, sky: '-31820' },
+  { name: '피치항공', code: 'MM', type: 'LCC', sky: '-31974' },
+  { name: '집에어', code: 'ZG', type: 'LCC', sky: '-30816' },
+];
+
+/** 기종 칸의 자동완성 후보. 이 노선들에 흔한 기종이고, 계획에 이미 적은 기종도 함께 뜬다. */
+const AIRCRAFT = [
+  'A220-300', 'A320', 'A320neo', 'A321', 'A321neo', 'A330-200', 'A330-300', 'A330-900neo', 'A350-900', 'A350-1000',
+  'A380', 'ATR72-600', 'B737-800', 'B737-8', 'B737-900', 'B747-8', 'B767-300', 'B777-200', 'B777-300', 'B777-300ER',
+  'B787-8', 'B787-9', 'B787-10',
 ];
 
 const root = document.getElementById('root');
@@ -338,7 +364,7 @@ function newLeg(from, to, extra) {
 
 function newTicket(extra) {
   return Object.assign({
-    id: uid(), legIds: [], airline: '', carrier: 'LCC', flights: '', schedule: '',
+    id: uid(), legIds: [], airline: '', carrier: 'LCC', flights: '', aircraft: '', schedule: '',
     price: null, hlp: false, asianaLast: false, link: '', memo: '', selected: false,
   }, extra);
 }
@@ -430,7 +456,7 @@ function normalizeState(data) {
       const ticket = newTicket(k);
       checkId(ticket.id);
       ticket.legIds = Array.isArray(ticket.legIds) ? ticket.legIds.map(checkId) : [];
-      ['airline', 'flights', 'schedule', 'link', 'memo'].forEach((key) => { ticket[key] = text(ticket[key]); });
+      ['airline', 'flights', 'aircraft', 'schedule', 'link', 'memo'].forEach((key) => { ticket[key] = text(ticket[key]); });
       ticket.carrier = ticket.carrier === 'FSC' ? 'FSC' : 'LCC';
       ticket.price = amountOr(ticket.price, null);
       ticket.hlp = !!ticket.hlp;
@@ -1073,6 +1099,127 @@ function parseSkyscanner(url) {
   return segments;
 }
 
+/** 항공편을 고른 화면의 링크에 압축해 넣은 여정. 주소 경로의 /itinerary/ 뒤나 # 뒤의 /itinerary-panel/ 뒤에 있다. */
+const ITINERARY_PATTERN = /(?:\/itinerary\/|#\/itinerary-panel\/)([A-Za-z0-9_-]+={0,2})/;
+
+/**
+ * 링크에 담긴 여정을 읽는다. 편(가는 편, 오는 편)마다 구간 목록을 돌려주고, 여정이 없거나 읽지 못하면 null 이다.
+ * <p>
+ * 여정은 gzip 으로 압축한 protobuf 를 base64url 로 적은 것이다. 공개된 형식이 아니라 링크를 풀어 확인한 것으로,
+ * 구간마다 1 출발 공항, 2 도착 공항, 3 출발 일시, 4 도착 일시, 5 편명을 판 항공사, 6 운항 항공사, 7 편명 숫자가 있다.
+ */
+async function readItinerary(url) {
+  const m = String(url || '').match(ITINERARY_PATTERN);
+  if (!m || typeof DecompressionStream !== 'function') return null;
+  try {
+    const b64 = m[1].replace(/=+$/, '').replace(/-/g, '+').replace(/_/g, '/');
+    const binary = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+    const zipped = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    const stream = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    const legs = protoMessages(bytes, 1).map((leg) => protoMessages(leg, 1).map(readSegment));
+    return legs.length && legs.every((segments) => segments.length) ? legs : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/** protobuf 메시지를 필드 목록으로 읽는다. 여정에 쓰이는 varint 와 길이가 붙은 값만 다룬다. */
+function protoFields(bytes) {
+  const fields = [];
+  let i = 0;
+  const varint = () => {
+    let value = 0;
+    for (let shift = 0; ; shift += 7) {
+      if (i >= bytes.length) throw new Error('여정이 중간에 끊겼습니다');
+      const b = bytes[i++];
+      value += (b & 0x7f) * 2 ** shift;
+      if (b < 0x80) return value;
+    }
+  };
+  while (i < bytes.length) {
+    const key = varint();
+    const field = Math.floor(key / 8);
+    const wire = key % 8;
+    if (wire === 0) {
+      fields.push({ field, value: varint() });
+    } else if (wire === 2) {
+      const length = varint();
+      if (i + length > bytes.length) throw new Error('여정이 중간에 끊겼습니다');
+      fields.push({ field, bytes: bytes.subarray(i, i + length) });
+      i += length;
+    } else {
+      throw new Error(`읽을 수 없는 여정 형식입니다(${wire})`);
+    }
+  }
+  return fields;
+}
+
+/** 메시지 안에서 그 번호의 하위 메시지를 모두 꺼낸다. */
+function protoMessages(bytes, field) {
+  return protoFields(bytes).filter((f) => f.field === field && f.bytes).map((f) => f.bytes);
+}
+
+/** 여정의 구간 하나를 읽는다. 모르는 공항 번호는 빈 코드로 둔다. */
+function readSegment(bytes) {
+  const decode = (b) => new TextDecoder().decode(b);
+  const segment = { from: '', to: '', departs: null, arrives: null, marketing: '', operating: '', number: '' };
+  protoFields(bytes).forEach(({ field, bytes: value }) => {
+    if (!value) return;
+    if (field === 1 || field === 2) {
+      const id = protoMessages(value, 1)[0];
+      segment[field === 1 ? 'from' : 'to'] = id ? SKY_PLACES[decode(id)] || '' : '';
+    } else if (field === 3 || field === 4) {
+      segment[field === 3 ? 'departs' : 'arrives'] = readDateTime(value);
+    } else if (field === 5) {
+      segment.marketing = decode(value);
+    } else if (field === 6) {
+      segment.operating = decode(value);
+    } else if (field === 7) {
+      segment.number = decode(value);
+    }
+  });
+  if (!segment.departs || !segment.arrives || !segment.marketing || !segment.number) throw new Error('구간 정보가 모자랍니다');
+  return segment;
+}
+
+/** 1 년, 2 월, 3 일, 4 시, 5 분으로 된 일시를 읽는다. 0 인 값은 빠져 있으므로 없는 값은 0 으로 본다. */
+function readDateTime(bytes) {
+  const v = {};
+  protoFields(bytes).forEach((f) => { if (f.value !== undefined) v[f.field] = f.value; });
+  if (!v[1] || !v[2] || !v[3]) throw new Error('날짜를 읽지 못했습니다');
+  const two = (n) => String(n || 0).padStart(2, '0');
+  return { date: `${v[1]}-${two(v[2])}-${two(v[3])}`, time: `${two(v[4])}:${two(v[5])}` };
+}
+
+/** 읽은 여정으로 후보에 채울 항공사, 유형, 편명, 시간을 만든다. 운임과 기종은 링크에 없다. */
+function itineraryFields(legs) {
+  const segments = legs.flat();
+  const bySky = (id) => AIRLINES.find((a) => a.sky === id) || null;
+  const operators = [...new Set(segments.map((s) => s.operating || s.marketing))].map(bySky);
+  const names = operators.every(Boolean) ? [...new Set(operators.map((a) => a.name))] : [];
+  const types = [...new Set(operators.filter(Boolean).map((a) => a.type))];
+  return {
+    flights: segments.map((s) => `${(bySky(s.marketing) || { code: '' }).code}${s.number}`).join(', '),
+    airline: names.join(' + '),
+    carrier: names.length && types.length === 1 ? types[0] : null,
+    schedule: legs.map(legSchedule).join(', '),
+    unknown: [...new Set(segments.flatMap((s) => [s.marketing, s.operating]))].filter((id) => id && !bySky(id)),
+  };
+}
+
+/** 한 편의 일정을 "12/16 20:00 NRT -> 22:30 ICN" 처럼 적는다. 날짜를 넘겨 도착하면 (+1), 갈아타면 경유 횟수를 붙인다. */
+function legSchedule(segments) {
+  const first = segments[0];
+  const last = segments[segments.length - 1];
+  const [y, m, d] = first.departs.date.split('-').map(Number);
+  const [ay, am, ad] = last.arrives.date.split('-').map(Number);
+  const days = Math.round((Date.UTC(ay, am - 1, ad) - Date.UTC(y, m - 1, d)) / 86400000);
+  const place = (code) => (code ? ` ${code}` : '');
+  const stops = segments.length > 1 ? ` (경유 ${segments.length - 1}회)` : '';
+  return `${m}/${d} ${first.departs.time}${place(first.from)} -> ${last.arrives.time}${days > 0 ? ` (+${days})` : ''}${place(last.to)}${stops}`;
+}
+
 function codesMatch(legCode, code) {
   const expand = (c) => [c].concat(CITY_AIRPORTS[c] || []);
   const target = expand(code);
@@ -1151,14 +1298,15 @@ function safeUrl(url) {
 function findAirline(query) {
   const q = String(query || '').trim();
   if (!q) return null;
-  const exact = AIRLINES.find((a) => a.name === q || a.code === q.toUpperCase());
+  const exact = AIRLINES.find((a) => a.name === q || a.code === q.toUpperCase() || (a.aliases || []).includes(q));
   if (exact) return exact;
   const prefixed = AIRLINES.filter((a) => a.name.startsWith(q));
   return prefixed.length === 1 ? prefixed[0] : null;
 }
 
 function isEmptyTicket(t) {
-  return !t.airline.trim() && !t.flights.trim() && !t.schedule.trim() && !t.memo.trim() && !t.link.trim() && t.price == null;
+  return !t.airline.trim() && !t.flights.trim() && !t.aircraft.trim() && !t.schedule.trim() && !t.memo.trim()
+    && !t.link.trim() && t.price == null;
 }
 
 /* ---------- 화면 ---------- */
@@ -1454,7 +1602,7 @@ function renderTicket(th, t, inBest, ctx) {
   if (t.carrier === 'FSC' && t.price != null && ctx.minLcc != null) diffs.push(diffText('LCC 최저', t.price - ctx.minLcc, step * t.legIds.length));
   if (th.hlpBonus && t.hlp && t.price != null && ctx.minNonHlp != null) diffs.push(diffText('HLP 아닌 최저', t.price - ctx.minNonHlp, step));
   const link = safeUrl(t.link);
-  const sub = [t.schedule, t.memo].filter(Boolean).join(' / ');
+  const sub = [t.schedule, t.aircraft, t.memo].filter(Boolean).join(' / ');
   return `
     <article class="ticket${inBest ? ' best' : ''}${t.selected ? ' selected' : ''}">
       <label class="pick"><input type="checkbox" data-bind="ticket" data-id="${t.id}" data-field="selected"${t.selected ? ' checked' : ''} data-fk="t:${t.id}:selected">선택</label>
@@ -1485,7 +1633,7 @@ function renderTicketEditor(th, t) {
     <article class="ticket editing">
       <div class="edit-grid">
         <label class="full">스카이스캐너 링크
-          <input type="url" ${bind} data-field="link" value="${h(t.link)}" placeholder="검색 결과나 항공편 페이지 주소를 붙여 넣으면 구간을 맞춥니다" data-fk="t:${t.id}:link">
+          <input type="url" ${bind} data-field="link" value="${h(t.link)}" placeholder="항공편을 고른 화면의 주소를 붙여 넣으면 항공사, 편명, 시간과 구간을 채웁니다" data-fk="t:${t.id}:link">
         </label>
         ${note ? `<p class="full hint">${note}</p>` : ''}
         <fieldset class="full legs-pick"><legend>포함 구간</legend>${legChecks}</fieldset>
@@ -1497,9 +1645,11 @@ function renderTicketEditor(th, t) {
           </select>
         </label>
         <label>편명<input type="text" ${bind} data-field="flights" value="${h(t.flights)}" placeholder="OZ1073" data-fk="t:${t.id}:flights" autocomplete="off"></label>
-        <label>운임(원, 이 항공권 전체)<input type="text" inputmode="numeric" ${bind} data-field="price" value="${fmtNum(t.price)}" data-fk="t:${t.id}:price" autocomplete="off"></label>
-        <label class="half">시간과 공항<input type="text" ${bind} data-field="schedule" value="${h(t.schedule)}" placeholder="12/10 16:10 ICN &rarr; 19:00 NRT" data-fk="t:${t.id}:schedule"></label>
-        <label class="half">메모<input type="text" ${bind} data-field="memo" value="${h(t.memo)}" data-fk="t:${t.id}:memo"></label>
+        <label>기종<input type="text" list="aircraft-list" ${bind} data-field="aircraft" value="${h(t.aircraft)}" placeholder="A321neo" data-fk="t:${t.id}:aircraft" autocomplete="off"></label>
+        <datalist id="aircraft-list">${aircraftOptions()}</datalist>
+        <label class="half">운임(원, 이 항공권 전체)<input type="text" inputmode="numeric" ${bind} data-field="price" value="${fmtNum(t.price)}" data-fk="t:${t.id}:price" autocomplete="off"></label>
+        <label class="half">시간과 공항<input type="text" ${bind} data-field="schedule" value="${h(t.schedule)}" placeholder="12/10 16:10 ICN -> 19:00 NRT" data-fk="t:${t.id}:schedule"></label>
+        <label class="full">메모<input type="text" ${bind} data-field="memo" value="${h(t.memo)}" data-fk="t:${t.id}:memo"></label>
         ${th.hlpBonus ? `<label class="check"><input type="checkbox" ${bind} data-field="hlp"${t.hlp ? ' checked' : ''} data-fk="t:${t.id}:hlp">HLP 공항 이용</label>` : ''}
         ${th.rule && th.rule.type === 'asianaLast' ? `<label class="check"><input type="checkbox" ${bind} data-field="asianaLast"${t.asianaLast ? ' checked' : ''} data-fk="t:${t.id}:last">${fmtDate(th.rule.date)} 아시아나 마지막 편</label>` : ''}
       </div>
@@ -1508,6 +1658,12 @@ function renderTicketEditor(th, t) {
         <button type="button" class="btn small primary" data-action="done-ticket" data-id="${t.id}" data-fk="t:${t.id}:done">완료</button>
       </div>
     </article>`;
+}
+
+/** 기종 칸의 자동완성 목록. 흔한 기종 뒤에 이 계획에 이미 적은 기종을 더한다. */
+function aircraftOptions() {
+  const used = state.themes.flatMap((x) => x.tickets.map((k) => k.aircraft.trim())).filter(Boolean);
+  return [...new Set(AIRCRAFT.concat(used))].map((a) => `<option value="${h(a)}"></option>`).join('');
 }
 
 function renderTickets(th, s) {
@@ -1681,28 +1837,64 @@ function afterTicketChange(th, t, field) {
     const airline = findAirline(t.airline);
     if (airline) {
       t.airline = airline.name;
-      t.carrier = airline.type;
+      if (airline.type) t.carrier = airline.type;
     }
   } else if (field === 'flights') {
     const airline = t.airline.trim() ? null : findAirline(normFlight(t.flights).slice(0, 2));
     if (airline) {
       t.airline = airline.name;
-      t.carrier = airline.type;
+      if (airline.type) t.carrier = airline.type;
     }
   } else if (field === 'link') {
-    const segments = parseSkyscanner(t.link);
-    if (!segments) {
+    const routes = parseSkyscanner(t.link);
+    if (!routes) {
       delete ui.linkNotes[t.id];
       return;
     }
-    const read = segments.map((s) => `${h(s.from)} &rarr; ${h(s.to)} ${fmtDate(s.date)}`).join(', ');
-    const ids = matchLegs(th, segments);
-    if (ids.length) t.legIds = th.legs.map((l) => l.id).filter((x) => ids.includes(x));
-    t.hlp = segments.some((s) => s.from === 'HLP' || s.to === 'HLP');
-    ui.linkNotes[t.id] = ids.length
-      ? `링크에서 읽은 일정: ${read}. 구간 ${ids.map((x) => legIndex(th, x) + 1).sort((a, b) => a - b).join(', ')}에 맞췄습니다.`
-      : `링크에서 읽은 일정(${read})과 맞는 구간이 없습니다. 구간은 직접 골라 주세요.`;
+    const read = routes.map((s) => `${h(s.from)} &rarr; ${h(s.to)} ${fmtDate(s.date)}`).join(', ');
+    matchLinkRoutes(th, t, routes, `링크에서 읽은 일정: ${read}`);
+    fillFromItinerary(t.id, t.link, routes);
   }
+}
+
+/** 링크에서 읽은 노선으로 구간과 HLP 이용 여부를 맞추고, 무엇을 읽었는지 안내를 남긴다. */
+function matchLinkRoutes(th, t, routes, read, extra) {
+  const ids = matchLegs(th, routes);
+  if (ids.length) t.legIds = th.legs.map((l) => l.id).filter((x) => ids.includes(x));
+  t.hlp = routes.some((s) => s.from === 'HLP' || s.to === 'HLP');
+  const matched = ids.length
+    ? `구간 ${ids.map((x) => legIndex(th, x) + 1).sort((a, b) => a - b).join(', ')}에 맞췄습니다.`
+    : '맞는 구간이 없으니 구간은 직접 골라 주세요.';
+  ui.linkNotes[t.id] = `${read}. ${matched}${extra ? ` ${extra}` : ''}`;
+}
+
+/**
+ * 항공편을 고른 화면의 링크면 여정을 읽어 항공사, 유형, 편명, 시간을 채운다. 여정을 푸는 사이 링크가 바뀌었으면 버린다.
+ * 공항 번호를 모르는 편은 주소 경로에서 읽은 노선으로 구간을 맞춘다.
+ */
+async function fillFromItinerary(ticketId, link, pathRoutes) {
+  const legs = await readItinerary(link);
+  if (!legs) return;
+  const th = state.themes.find((x) => x.tickets.some((k) => k.id === ticketId));
+  const t = th && th.tickets.find((k) => k.id === ticketId);
+  if (!t || t.link !== link) return;
+  const found = itineraryFields(legs);
+  t.flights = found.flights;
+  t.schedule = found.schedule;
+  if (found.airline) t.airline = found.airline;
+  if (found.carrier) t.carrier = found.carrier;
+  const routes = legs.map((segments, i) => {
+    const path = pathRoutes[i] || {};
+    const from = segments[0].from || path.from || '';
+    return { from, to: segments[segments.length - 1].to || path.to || '', date: segments[0].departs.date };
+  });
+  const extras = [];
+  if (found.unknown.length) {
+    extras.push(`모르는 항공사 번호(${h(found.unknown.join(', '))})라 항공사 이름과 편명 앞 코드는 비워 두었습니다.`);
+  }
+  extras.push('운임과 기종은 링크에 없으니 직접 넣어 주세요.');
+  matchLinkRoutes(th, t, routes, `링크에서 읽은 항공편: ${h(found.flights)}, ${h(found.schedule)}`, extras.join(' '));
+  commit();
 }
 
 function deleteLeg(th, legId) {
@@ -1930,7 +2122,7 @@ document.addEventListener('pointercancel', releasePointer, true);
 window.addEventListener('blur', releasePointer);
 
 document.getElementById('airline-list').innerHTML = AIRLINES
-  .map((a) => `<option value="${h(a.name)}">${a.code} ${a.type}</option>`).join('');
+  .map((a) => `<option value="${h(a.name)}">${a.code}${a.type ? ` ${a.type}` : ''}</option>`).join('');
 state = loadState();
 loadSyncMeta();
 render();
