@@ -41,6 +41,8 @@ class SecurityConfig(
     fun securityFilterChain(http: HttpSecurity, tokenRepository: PersistentTokenRepository): SecurityFilterChain = http
         .authorizeHttpRequests { auth ->
             auth.requestMatchers("/login", "/login.html", "/manifest.webmanifest", "/sw.js", "/icons/**").permitAll()
+            // 일정표와 계획 PDF 도 계획처럼 누구나 본다.
+            auth.requestMatchers(HttpMethod.GET, "/biei-bus.html", "/pdf/**").permitAll()
             auth.requestMatchers("/actuator/health", "/error").permitAll()
             // 화면과 계획 조회는 열어 둔다. / 는 index.html 로 forward 되므로 둘 다 연다.
             auth.requestMatchers(HttpMethod.GET, "/", "/index.html", "/api/plan", "/api/me").permitAll()
