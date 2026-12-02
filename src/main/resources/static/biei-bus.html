@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2456d3">
+<title>삿포로와 도쿄 연말 계획</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --border: #dde1e7;
+    --text: #1b2330;
+    --muted: #5d6877;
+    --accent: #2456d3;
+    --accent-soft: #e7edfc;
+    --on-accent: #ffffff;
+    --good: #1c7547;
+    --good-soft: #e1f3e8;
+    --warn: #935700;
+    --warn-soft: #fcf0d9;
+    --bad: #b3261e;
+    --bad-soft: #fce8e6;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1217;
+      --surface: #161b22;
+      --surface-2: #1d242d;
+      --border: #2b3440;
+      --text: #e5e9ef;
+      --muted: #98a3b1;
+      --accent: #84a6ff;
+      --accent-soft: #1b2744;
+      --on-accent: #0e1217;
+      --good: #63d29c;
+      --good-soft: #13301f;
+      --warn: #f2b65e;
+      --warn-soft: #362812;
+      --bad: #ff8b82;
+      --bad-soft: #3a1b19;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  .top { background: var(--bg); border-bottom: 1px solid var(--border); }
+  .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-top: 18px; padding-bottom: 14px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  h2 { margin: 0 0 12px; font-size: 17px; }
+  h3 { margin: 18px 0 8px; font-size: 14px; }
+  p { margin: 0 0 10px; }
+  .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.3; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); }
+  main { padding-top: 16px; padding-bottom: 56px; }
+  .card { margin-bottom: 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .kv { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+  .kv dt { font-size: 12px; color: var(--muted); }
+  .kv dd { margin: 2px 0 0; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .scroll { overflow-x: auto; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; white-space: nowrap; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--surface-2); }
+  td.num { font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; }
+  .badge.good { background: var(--good-soft); color: var(--good); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .note { padding: 10px 14px; border-radius: 10px; font-size: 13px; }
+  .note.warn { background: var(--warn-soft); color: var(--warn); }
+  .note.good { background: var(--good-soft); color: var(--good); }
+  .note + .note { margin-top: 8px; }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  .pdf-list { list-style: none; padding: 0; margin: 0; }
+  .pdf-list li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .pdf-list li:last-child { border-bottom: 0; }
+  .pdf-list a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .pdf-list a:hover { text-decoration: underline; }
+  .when { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  footer { padding: 0 0 40px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 720px) {
+    h1 { font-size: 19px; }
+    .top-row { padding-top: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div>
+      <h1>삿포로와 도쿄 연말 계획</h1>
+      <p class="sub">2026.12.11-16, 2인, 렌터카 없음, 삿포로 3박과 도쿄 2박</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/">계획으로</a>
+      <a class="btn" href="#pdf">PDF 목록</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card">
+    <h2>요약</h2>
+    <div class="grid">
+      <dl class="kv"><dt>항공</dt><dd>12/11 인천 10:05 → 신치토세 12:25<br>12/14 신치토세 10:05 → 나리타 12:00<br>12/16 나리타 20:00 OZ1073</dd></dl>
+      <dl class="kv"><dt>숙소</dt><dd>삿포로 3박, 프리미어 호텔 캐빈 스스키노<br>도쿄 2박</dd></dl>
+      <dl class="kv"><dt>패스</dt><dd>삿포로-후라노 에어리어 패스 2장 22,000엔<br>12/11~14</dd></dl>
+      <dl class="kv"><dt>비에이</dt><dd>12/12, 39/42번 버스<br>청의 호수와 흰수염폭포</dd></dl>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>확정 일정</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>날짜</th><th>시간</th><th>일정</th><th>메모</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="6">12/11 금</td><td class="num">10:05-12:25</td><td>인천 → 신치토세</td><td>입국, 수하물</td></tr>
+          <tr><td class="num">12:40-13:10</td><td>공항에서 점심</td><td></td></tr>
+          <tr><td class="num">13:15-14:00</td><td>패스 교환, JR로 삿포로</td><td>40분</td></tr>
+          <tr><td class="num">14:30-16:30</td><td>삿포로 맥주박물관</td><td>자유관람 1,000엔, 시음 세트 1,200엔</td></tr>
+          <tr><td class="num">17:00-18:45</td><td>오도리, 뮌헨 마켓</td><td>마켓 21:00까지</td></tr>
+          <tr><td class="num">19:30-21:30</td><td>스스키노, 다누키코지</td><td>숙소 도보권</td></tr>
+
+          <tr><td rowspan="5">12/12 토</td><td class="num">07:00-08:40</td><td>삿포로 → 아사히카와</td><td>JR 특급, 패스</td></tr>
+          <tr><td class="num">09:35-10:51</td><td>39번 버스 → 청의 호수</td><td>10:55 시로가네 온천</td></tr>
+          <tr><td class="num">10:51-13:26</td><td>청의 호수, 흰수염폭포</td><td>2시간 30분</td></tr>
+          <tr><td class="num">13:26-13:54</td><td>버스 → 비에이</td><td>39번</td></tr>
+          <tr><td class="num">14:30-17:30</td><td>비에이 → 삿포로</td><td>JR, 저녁 19:30 징기스칸</td></tr>
+
+          <tr><td rowspan="4">12/13 일</td><td class="num">08:00-11:00</td><td>늦잠, 조식, 체크아웃</td><td></td></tr>
+          <tr><td class="num">12:30-15:00</td><td>에니와 맥주 공장 투어</td><td>13:45 접수, 14:00 시작</td></tr>
+          <tr><td class="num">17:40-19:00</td><td>오타루 운하 야경</td><td>JR 30~40분</td></tr>
+          <tr><td class="num">22:00</td><td>숙소</td><td>다음 날 06:50 출발</td></tr>
+
+          <tr><td rowspan="3">12/14 월</td><td class="num">06:50-08:00</td><td>체크아웃, JR로 신치토세</td><td>패스</td></tr>
+          <tr><td class="num">10:05-12:00</td><td>신치토세 → 나리타</td><td>피치</td></tr>
+          <tr><td class="num">13:00-14:00</td><td>액세스 특급 → 도쿄</td><td>1,235엔</td></tr>
+
+          <tr><td>12/15 화</td><td>종일</td><td>도쿄</td><td></td></tr>
+          <tr><td>12/16 수</td><td class="num">17:00-18:00</td><td>액세스 특급 → 나리타</td><td>20:00 OZ1073</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>비에이 버스 시간표</h2>
+    <p class="small muted">2026년 10월 1일 개정, 도북 버스 39번과 42번. 당일 운행 정보는 회사 공지를 다시 확인하세요.</p>
+
+    <h3>청의 호수 방면 (아사히카와, 비에이 → 청의 호수, 시로가네)</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>노선</th><th>아사히카와</th><th>비에이</th><th>청의 호수</th><th>시로가네 온천</th></tr></thead>
+        <tbody>
+          <tr><td>39</td><td class="num">07:20</td><td class="num">08:14</td><td class="num">08:36</td><td class="num">08:40</td></tr>
+          <tr><td>39</td><td class="num">09:35</td><td class="num">10:29</td><td class="num">10:51</td><td class="num">10:55</td></tr>
+          <tr><td>39</td><td class="num">11:30</td><td class="num">12:24</td><td class="num">12:46</td><td class="num">12:50</td></tr>
+          <tr><td>39</td><td class="num">13:35</td><td class="num">14:29</td><td class="num">14:51</td><td class="num">14:55</td></tr>
+          <tr><td>39</td><td class="num">14:40</td><td class="num">15:34</td><td class="num">15:56</td><td class="num">16:00</td></tr>
+          <tr><td>42</td><td class="num">-</td><td class="num">06:55</td><td class="num">07:17</td><td class="num">07:21</td></tr>
+          <tr><td>42</td><td class="num">-</td><td class="num">14:45</td><td class="num">15:07</td><td class="num">15:11</td></tr>
+          <tr><td>42</td><td class="num">-</td><td class="num">17:15</td><td class="num">17:37</td><td class="num">17:41</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>비에이, 아사히카와 방면 (청의 호수, 시로가네 → 비에이)</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>노선</th><th>시로가네 온천</th><th>청의 호수</th><th>비에이</th><th>아사히카와</th></tr></thead>
+        <tbody>
+          <tr><td>39</td><td class="num">07:37</td><td class="num">07:40</td><td class="num">08:05</td><td class="num">09:02</td></tr>
+          <tr><td>39</td><td class="num">09:31</td><td class="num">09:34</td><td class="num">09:59</td><td class="num">10:56</td></tr>
+          <tr><td>39</td><td class="num">11:11</td><td class="num">11:14</td><td class="num">11:39</td><td class="num">12:36</td></tr>
+          <tr><td>39</td><td class="num">13:26</td><td class="num">13:29</td><td class="num">13:54</td><td class="num">14:51</td></tr>
+          <tr><td>42</td><td class="num">15:46</td><td class="num">15:49</td><td class="num">16:14</td><td class="num">-</td></tr>
+          <tr><td>42</td><td class="num">16:32</td><td class="num">16:35</td><td class="num">17:00</td><td class="num">-</td></tr>
+          <tr><td>42</td><td class="num">18:02</td><td class="num">18:05</td><td class="num">18:30</td><td class="num">-</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>요금과 결제</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>구간</th><th>요금</th></tr></thead>
+        <tbody>
+          <tr><td>비에이 → 청의 호수</td><td class="num">800엔</td></tr>
+          <tr><td>비에이 → 시로가네 온천</td><td class="num">900엔</td></tr>
+          <tr><td>아사히카와 → 청의 호수</td><td class="num">1,100엔</td></tr>
+          <tr><td>아사히카와 → 시로가네</td><td class="num">1,150엔</td></tr>
+          <tr><td>1일 프리패스</td><td class="num">2,000엔</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted" style="margin-top:8px">현금, 터치 결제(비자와 마스터 등), QR로 탑니다. 스이카와 이코카는 안 됩니다. 청의 호수만 왕복하면 1,600엔이라 1일 프리패스는 손해입니다.</p>
+
+    <h3>두 가지 실행안</h3>
+    <div class="note good">
+      <strong>낮 일정 (추천)</strong><br>
+      09:35 39번 → 10:51 청의 호수, 10:55 시로가네. 13:26 39번 → 13:54 비에이. 14:30~15:00 JR로 삿포로 17:00~17:30. 청의 호수 체류 2시간 30분.
+    </div>
+    <div class="note warn">
+      <strong>라이트업 일정</strong><br>
+      14:45 42번 → 15:07 청의 호수. 16:30 점등, 18:05 42번 → 18:30 비에이. 19:00 JR로 삿포로 21:00. 라이트업은 21:00까지지만 막차가 18:05라 1시간 30분만 봅니다.
+    </div>
+    <div class="note">
+      11:14 귀환편은 청의 호수 체류가 23분뿐이라 흰수염폭포까지 보기 어렵습니다. 39번 09:35편을 놓치면 다음은 11:30편입니다.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>예약 체크리스트</h2>
+    <ul>
+      <li>인천 → 신치토세 12/11 10:05</li>
+      <li>신치토세 → 나리타 12/14 10:05</li>
+      <li>나리타 → 인천 12/16 20:00 OZ1073</li>
+      <li>삿포로-후라노 에어리어 패스 2장</li>
+      <li>에니와 공장 12/13 14:00</li>
+      <li>징기스칸 12/12 19:30</li>
+      <li>숙소: 삿포로 12/11~14, 도쿄 12/14~16</li>
+    </ul>
+  </section>
+
+  <section class="card" id="pdf">
+    <h2>PDF 목록</h2>
+    <p class="small muted">친구가 만든 계획 초안입니다. 최신순으로 정리했습니다.</p>
+    <ul class="pdf-list">
+      <li>
+        <a href="/pdf/sapporo_tokyo_plan_l.pdf">최종안 L</a>
+        <span class="when">2026-12-02 12:02</span><br>
+        <span class="small muted">에스콘 제외, 비에이 선택 1과 2, 예산 83만~89만</span>
+      </li>
+      <li>
+        <a href="/pdf/sapporo_tokyo_plan_k.pdf">최종안 K</a>
+        <span class="when">2026-12-02 00:55</span><br>
+        <span class="small muted">J안 수정본 01, 비에이 토요일, 오타루 야경, 일요일 오전 휴식</span>
+      </li>
+      <li>
+        <a href="/pdf/sapporo_tokyo_plan_i.pdf">최종안 I</a>
+        <span class="when">2026-12-02 00:32</span><br>
+        <span class="small muted">오타루, 맥주 3곳, 에스콘, 비에이, 예산 86만~92만</span>
+      </li>
+      <li>
+        <a href="/pdf/sapporo_tokyo_plan_otaru.pdf">수정안 D</a>
+        <span class="when">2026-12-01 23:57</span><br>
+        <span class="small muted">오타루, 맥주 2곳, 에스콘 제외, 예산 80만~85만</span>
+      </li>
+      <li>
+        <a href="/pdf/sapporo_tokyo_plan_revised.pdf">수정안</a>
+        <span class="when">2026-12-01 23:47</span><br>
+        <span class="small muted">박물관과 야경, 비에이 JR과 택시, 예산 78만~82만</span>
+      </li>
+      <li>
+        <a href="/pdf/sapporo_tokyo_plan_escon.pdf">수정안 B</a>
+        <span class="when">2026-12-01 23:47</span><br>
+        <span class="small muted">에스콘 포함, 예산 80만~84만</span>
+      </li>
+      <li>
+        <a href="/pdf/sapporo_tokyo_plan.pdf">초기안</a>
+        <span class="when">2026-12-01 17:10</span><br>
+        <span class="small muted">삿포로 2박과 도쿄 3박, 렌터카 포함, 예산 77만</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>출처</h2>
+    <ul class="small">
+      <li><a href="https://dohokubus.blogspot.com/2026/09/r810013942.html">도북 버스 39번과 42번 다이어 개정 안내</a></li>
+      <li><a href="https://www.biei-hokkaido.jp/ja/26910">비에이 관광협회 다이어 개정 안내</a></li>
+      <li><a href="https://biei-info.jp/blue-pond-lightup-bus-2026-2027/">청의 호수 라이트업과 막차</a></li>
+      <li><a href="https://sapporobeer.jp/brewery/s_museum/">삿포로 맥주박물관</a></li>
+      <li><a href="https://sapporobeer.jp/brewery/hokkaido/">삿포로 맥주 홋카이도 공장</a></li>
+    </ul>
+  </section>
+
+</main>
+<footer class="wrap">
+  <p>26yvp, 2026 연말 여행 계획</p>
+</footer>
+</body>
+</html>
