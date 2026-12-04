@@ -23,7 +23,17 @@ import org.springframework.security.web.authentication.rememberme.PersistentToke
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository
 import org.springframework.security.web.csrf.CsrfToken
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler
+import org.springframework.security.web.util.matcher.RequestMatcher
 import org.springframework.web.filter.OncePerRequestFilter
+
+/**
+ * 화면 HTML 은 파일이 늘어도 설정을 고치지 않도록 확장자로 판정한다.
+ *
+ * 페이지는 모두 정적 파일이라 별도 인가가 필요 없고, 저장 API 만 로그인을 요구한다.
+ */
+internal val htmlPageMatcher = RequestMatcher { request ->
+    request.method == HttpMethod.GET.name() && request.requestURI.endsWith(".html")
+}
 
 /**
  * 단일 사용자 인증. 계획은 누구나 볼 수 있고, 저장만 로그인한 사용자가 한다.
@@ -40,12 +50,13 @@ class SecurityConfig(
     @Bean
     fun securityFilterChain(http: HttpSecurity, tokenRepository: PersistentTokenRepository): SecurityFilterChain = http
         .authorizeHttpRequests { auth ->
-            auth.requestMatchers("/login", "/login.html", "/manifest.webmanifest", "/sw.js", "/icons/**").permitAll()
-            // 일정표와 계획 PDF 도 계획처럼 누구나 본다.
-            auth.requestMatchers(HttpMethod.GET, "/biei-bus.html", "/pdf/**").permitAll()
+            auth.requestMatchers("/login", "/manifest.webmanifest", "/sw.js", "/icons/**").permitAll()
+            // 화면 HTML 은 파일이 늘어도 설정을 고치지 않도록 확장자로 연다. 계획 PDF 도 누구나 본다.
+            auth.requestMatchers(htmlPageMatcher).permitAll()
+            auth.requestMatchers(HttpMethod.GET, "/pdf/**").permitAll()
             auth.requestMatchers("/actuator/health", "/error").permitAll()
             // 화면과 계획 조회는 열어 둔다. / 는 index.html 로 forward 되므로 둘 다 연다.
-            auth.requestMatchers(HttpMethod.GET, "/", "/index.html", "/api/plan", "/api/me").permitAll()
+            auth.requestMatchers(HttpMethod.GET, "/", "/api/plan", "/api/me").permitAll()
             auth.anyRequest().authenticated()
         }
         .formLogin { form ->

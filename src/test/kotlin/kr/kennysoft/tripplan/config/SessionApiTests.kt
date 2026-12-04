@@ -40,4 +40,12 @@ class SessionApiTests(mockMvc: MockMvc) : FreeSpec({
             forwardedUrl("/index.html")
         }
     }
+
+    "로그인하지 않아도 일정표와 숙소 페이지가 열린다" {
+        for (page in listOf("/plan.html", "/stay.html")) {
+            mockMvc.get(page).andExpect {
+                status { isOk() }
+            }
+        }
+    }
 })

@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2456d3">
+<title>삿포로 숙소 후보</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --border: #dde1e7;
+    --text: #1b2330;
+    --muted: #5d6877;
+    --accent: #2456d3;
+    --accent-soft: #e7edfc;
+    --on-accent: #ffffff;
+    --good: #1c7547;
+    --good-soft: #e1f3e8;
+    --warn: #935700;
+    --warn-soft: #fcf0d9;
+    --bad: #b3261e;
+    --bad-soft: #fce8e6;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1217;
+      --surface: #161b22;
+      --surface-2: #1d242d;
+      --border: #2b3440;
+      --text: #e5e9ef;
+      --muted: #98a3b1;
+      --accent: #84a6ff;
+      --accent-soft: #1b2744;
+      --on-accent: #0e1217;
+      --good: #63d29c;
+      --good-soft: #13301f;
+      --warn: #f2b65e;
+      --warn-soft: #362812;
+      --bad: #ff8b82;
+      --bad-soft: #3a1b19;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  .top { background: var(--bg); border-bottom: 1px solid var(--border); }
+  .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-top: 18px; padding-bottom: 14px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  h2 { margin: 0 0 12px; font-size: 17px; }
+  h3 { margin: 18px 0 8px; font-size: 14px; }
+  p { margin: 0 0 10px; }
+  .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.3; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); }
+  main { padding-top: 16px; padding-bottom: 56px; }
+  .card { margin-bottom: 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .kv { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+  .kv dt { font-size: 12px; color: var(--muted); }
+  .kv dd { margin: 2px 0 0; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .scroll { overflow-x: auto; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; white-space: nowrap; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--surface-2); }
+  td.num { font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; }
+  .badge.good { background: var(--good-soft); color: var(--good); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .note { padding: 10px 14px; border-radius: 10px; font-size: 13px; }
+  .note.warn { background: var(--warn-soft); color: var(--warn); }
+  .note.good { background: var(--good-soft); color: var(--good); }
+  .note + .note { margin-top: 8px; }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  .pdf-list { list-style: none; padding: 0; margin: 0; }
+  .pdf-list li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .pdf-list li:last-child { border-bottom: 0; }
+  .pdf-list a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  .pdf-list a:hover { text-decoration: underline; }
+  .stay-table { width: 100%; max-width: 680px; font-size: 13px; }
+  .stay-table th, .stay-table td { white-space: normal; padding: 9px 8px; }
+  .stay-table th:first-child, .stay-table td:first-child { padding-left: 10px; }
+  .stay-table th:last-child, .stay-table td:last-child { width: 1%; padding-left: 6px; padding-right: 10px; text-align: right; white-space: nowrap; }
+  .stay-table a { display: block; color: var(--accent); font-weight: 600; text-decoration: none; word-break: keep-all; overflow-wrap: anywhere; }
+  .stay-table a:hover { text-decoration: underline; }
+  .stay-table .badge { margin-right: 2px; }
+  .t-price strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .t-sub { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+  .when { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  footer { padding: 0 0 40px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 720px) {
+    h1 { font-size: 19px; }
+    .top-row { padding-top: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div>
+      <h1>삿포로 숙소 후보</h1>
+      <p class="sub">2026.12.11-14, 3박, 2인, 렌터카 없음</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/">계획으로</a>
+      <a class="btn" href="/plan.html">일정표</a>
+      <a class="btn" href="/plan.html#pdf">PDF 목록</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card" id="stay">
+    <h2>후보 38곳</h2>
+    <p class="small muted">2인, 1박 10만 원 이하, 삿포로역이나 스스키노역에서 1.5km 이내, 도미토리 제외로 걸렀습니다. 거리는 직선거리이고 도보 시간은 1.3배 보정한 값입니다. 아고다 가격은 세금 포함 1박가이며 조회할 때마다 조금씩 달라집니다. 뒤로 갈수록 역에서 멉니다.</p>
+
+    <h3>아고다, 아파트형 4곳</h3>
+    <div class="scroll">
+      <table class="stay-table">
+        <thead><tr><th>숙소</th><th>1박</th></tr></thead>
+        <tbody>
+        <tr>
+          <td>
+            <a href="https://www.agoda.com/aparthotel-status-susukino-2f3f/hotel/all/sapporo-jp.html" target="_blank" rel="noopener">Aparthotel STATUS SUSUKINO 2F3F4F5F</a>
+            <span class="t-sub"><span class="badge good">아파트형</span> 특별 조건 / 평점 8.8 (159)</span>
+            <span class="t-sub">스스키노 도보 8분 (0.51km, 삿포로 1.84km)</span>
+          </td>
+          <td class="t-price"><strong>76,032원</strong><span class="t-sub">3박 228,096원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.agoda.com/open-sapporo-302/hotel/sapporo-jp.html" target="_blank" rel="noopener">신규 오픈! 서비스 아파트먼트 SAPPORO 나카지마 공원 302</a>
+            <span class="t-sub"><span class="badge good">아파트형</span> 특별 조건 / 평점 6.2 (27)</span>
+            <span class="t-sub">스스키노 도보 12분 (0.72km, 삿포로 2.14km)</span>
+          </td>
+          <td class="t-price"><strong>74,963원</strong><span class="t-sub">3박 224,889원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.agoda.com/kiyaza-space-sapporo/hotel/sapporo-jp.html" target="_blank" rel="noopener">KIYAZA Space SAPPORO</a>
+            <span class="t-sub"><span class="badge good">아파트형</span> 무료 취소 / 평점 7.7 (190)</span>
+            <span class="t-sub">스스키노 도보 14분 (0.88km, 삿포로 1.58km)</span>
+          </td>
+          <td class="t-price"><strong>88,271원</strong><span class="t-sub">3박 264,813원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.agoda.com/kiyaza-space-sapporo-2/hotel/sapporo-jp.html" target="_blank" rel="noopener">KIYAZA Space SAPPORO 2</a>
+            <span class="t-sub"><span class="badge good">아파트형</span> 환불 불가 / 평점 7.9 (238)</span>
+            <span class="t-sub">스스키노 도보 14분 (0.88km, 삿포로 1.58km)</span>
+          </td>
+          <td class="t-price"><strong>93,201원</strong><span class="t-sub">3박 279,603원</span></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>에어비앤비 31곳</h3>
+    <p class="small muted">전체 숙소와 개인실을 함께 넣었습니다. 개인실로 표시된 곳은 매물 페이지에서 전용 욕실과 주방을 확인했고 도미토리가 아닙니다. 취소 규정은 매물마다 날짜별로 달라 예약 화면에서 확인해야 합니다.</p>
+    <div class="scroll">
+      <table class="stay-table">
+        <thead><tr><th>숙소</th><th>1박</th></tr></thead>
+        <tbody>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1247527449651027776?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">S504 스스키노 다다미, 큰 테이블</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 싱글 침대 2 / 평점 4.58 (50)</span>
+            <span class="t-sub">스스키노 도보 11분 (0.68km, 삿포로 1.80km)</span>
+          </td>
+          <td class="t-price"><strong>95,658원</strong><span class="t-sub">3박 286,974원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1475186353633955787?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[E87] 지하철 도보 7분, 더블 베드</a>
+            <span class="t-sub"><span class="badge warn">개인실</span> 퀸 침대 1 / 평점 4.36 (11)</span>
+            <span class="t-sub">삿포로 도보 12분 (0.74km, 스스키노 1.04km)</span>
+          </td>
+          <td class="t-price"><strong>77,456원</strong><span class="t-sub">3박 232,367원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1475123852178677040?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[E86] 오도리역 도보 7분, 더블 베드</a>
+            <span class="t-sub"><span class="badge warn">개인실</span> 퀸 침대 1 / 평점 4.45 (20)</span>
+            <span class="t-sub">삿포로 도보 12분 (0.74km, 스스키노 1.04km)</span>
+          </td>
+          <td class="t-price"><strong>79,376원</strong><span class="t-sub">3박 238,128원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1517781450882779488?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[E93] 역 도보권, 더블 베드, 엘리베이터</a>
+            <span class="t-sub"><span class="badge warn">개인실</span> 더블 침대 1 / 평점 4.85 (20)</span>
+            <span class="t-sub">삿포로 도보 12분 (0.74km, 스스키노 1.04km)</span>
+          </td>
+          <td class="t-price"><strong>84,821원</strong><span class="t-sub">3박 254,462원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1155520296630781390?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">니시11조역 도보 12분, 스스키노역 도보 15분</a>
+            <span class="t-sub"><span class="badge good">전체</span> 객실 19개 중 선택 / 평점 4.73 (665)</span>
+            <span class="t-sub">스스키노 도보 14분 (0.85km, 삿포로 1.82km)</span>
+          </td>
+          <td class="t-price"><strong>90,833원</strong><span class="t-sub">3박 272,498원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1791726221078237170?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">QL102 스스키노 번화가 도보권, 2026년 10월 오픈</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 4 / 평점 신규</span>
+            <span class="t-sub">스스키노 도보 15분 (0.91km, 삿포로 2.26km)</span>
+          </td>
+          <td class="t-price"><strong>83,195원</strong><span class="t-sub">3박 249,586원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1459988021550109251?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">오도리 공원, 스스키노 도보권, 2025 리노베이션, 1층</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 이층 침대 2 / 평점 4.88 (42)</span>
+            <span class="t-sub">스스키노 도보 16분 (0.97km, 삿포로 2.20km)</span>
+          </td>
+          <td class="t-price"><strong>89,477원</strong><span class="t-sub">3박 268,432원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1585167458940653906?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[수23] 부지 내 무료 주차, 싱글 침대 3개</a>
+            <span class="t-sub"><span class="badge warn">개인실</span> 싱글 침대 3 / 평점 4.67 (9)</span>
+            <span class="t-sub">스스키노 도보 16분 (1.00km, 삿포로 2.31km)</span>
+          </td>
+          <td class="t-price"><strong>63,282원</strong><span class="t-sub">3박 189,847원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1018012854879826167?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">나카지마 공원 도보 3분, 203호, 유료 주차</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 퀸 침대 1 / 평점 4.7 (77)</span>
+            <span class="t-sub">스스키노 도보 17분 (1.05km, 삿포로 2.23km)</span>
+          </td>
+          <td class="t-price"><strong>96,670원</strong><span class="t-sub">3박 290,009원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/25387316?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[출리스 엥겔] 지하철역 도보 5분, 역 1정거장</a>
+            <span class="t-sub"><span class="badge good">전체</span> 객실 5개 중 선택 / 평점 4.38 (643)</span>
+            <span class="t-sub">삿포로 도보 17분 (1.06km, 스스키노 2.28km)</span>
+          </td>
+          <td class="t-price"><strong>71,861원</strong><span class="t-sub">3박 215,583원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1584620898351977099?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[카사 12] 삿포로 중심부, 싱글 침대 3개</a>
+            <span class="t-sub"><span class="badge warn">개인실</span> 싱글 침대 3 / 평점 4.67 (9)</span>
+            <span class="t-sub">스스키노 도보 18분 (1.10km, 삿포로 1.90km)</span>
+          </td>
+          <td class="t-price"><strong>87,709원</strong><span class="t-sub">3박 263,126원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1633664255442160981?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">지하철역 바로 앞, 삿포로 중심 2인실, 세탁기</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 더블 침대 1 / 평점 없음</span>
+            <span class="t-sub">삿포로 도보 18분 (1.10km, 스스키노 2.47km)</span>
+          </td>
+          <td class="t-price"><strong>95,445원</strong><span class="t-sub">3박 286,335원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1041411783215036439?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">SK42 스스키노 주변, 무료 주차 1대</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 3 / 평점 4.66 (47)</span>
+            <span class="t-sub">스스키노 도보 18분 (1.11km, 삿포로 2.01km)</span>
+          </td>
+          <td class="t-price"><strong>85,494원</strong><span class="t-sub">3박 256,483원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/34052186?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">SK32 스스키노 주변, 무료 주차 1대</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 3 / 평점 4.62 (84)</span>
+            <span class="t-sub">스스키노 도보 18분 (1.11km, 삿포로 2.02km)</span>
+          </td>
+          <td class="t-price"><strong>91,302원</strong><span class="t-sub">3박 273,905원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1041419146964097559?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">SK12 스스키노 주변, 1층, 무료 주차 1대</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 3 / 평점 4.63 (43)</span>
+            <span class="t-sub">스스키노 도보 18분 (1.11km, 삿포로 2.01km)</span>
+          </td>
+          <td class="t-price"><strong>91,302원</strong><span class="t-sub">3박 273,905원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/34051613?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">SK11 스스키노 주변, 1층, 무료 주차 1대</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 3 / 평점 4.56 (117)</span>
+            <span class="t-sub">스스키노 도보 18분 (1.11km, 삿포로 2.02km)</span>
+          </td>
+          <td class="t-price"><strong>91,302원</strong><span class="t-sub">3박 273,905원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/874988667936849111?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">SK33 스스키노 주변, 무료 주차 1대</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 3 / 평점 4.57 (70)</span>
+            <span class="t-sub">스스키노 도보 18분 (1.11km, 삿포로 2.01km)</span>
+          </td>
+          <td class="t-price"><strong>91,302원</strong><span class="t-sub">3박 273,905원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1502007624878306296?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">HS402 니시11초메역 도보 15분, 호텔 리넨</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 2 / 평점 4.82 (11)</span>
+            <span class="t-sub">스스키노 도보 19분 (1.18km, 삿포로 2.14km)</span>
+          </td>
+          <td class="t-price"><strong>73,647원</strong><span class="t-sub">3박 220,942원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1657042461052921595?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">화월 202</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침대 3 / 평점 4.6 (10)</span>
+            <span class="t-sub">스스키노 도보 20분 (1.23km, 삿포로 2.10km)</span>
+          </td>
+          <td class="t-price"><strong>88,596원</strong><span class="t-sub">3박 265,788원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1651958500230633766?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">화월 203</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침대 3 / 평점 4.8 (10)</span>
+            <span class="t-sub">스스키노 도보 20분 (1.23km, 삿포로 2.10km)</span>
+          </td>
+          <td class="t-price"><strong>90,560원</strong><span class="t-sub">3박 271,680원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1656982053499887248?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">R26 신축 디자이너 아파트, 유흥가 도보 10분</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 3 / 평점 4.8 (15)</span>
+            <span class="t-sub">스스키노 도보 20분 (1.23km, 삿포로 2.10km)</span>
+          </td>
+          <td class="t-price"><strong>99,891원</strong><span class="t-sub">3박 299,673원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1502020173768631655?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">HS407 니시11초메역 도보 15분, 호텔 리넨</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 2 / 평점 4.71 (17)</span>
+            <span class="t-sub">스스키노 도보 20분 (1.25km, 삿포로 2.21km)</span>
+          </td>
+          <td class="t-price"><strong>73,647원</strong><span class="t-sub">3박 220,942원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/927279299268734635?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">삿포로역 2정거장, 최대 6명, 침실 2개</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 2, 침대 2 / 평점 4.46 (81)</span>
+            <span class="t-sub">삿포로 도보 20분 (1.26km, 스스키노 2.36km)</span>
+          </td>
+          <td class="t-price"><strong>91,378원</strong><span class="t-sub">3박 274,135원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1288030876772796311?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">Aim Kita-Jujo, 히가시야쿠쇼마에역 도보 3분</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침대 5 / 평점 4.81 (108)</span>
+            <span class="t-sub">삿포로 도보 20분 (1.26km, 스스키노 2.31km)</span>
+          </td>
+          <td class="t-price"><strong>98,197원</strong><span class="t-sub">3박 294,591원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1551948568111686819?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">스스키노 도보권, 따뜻한 분위기, 성인 2명</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 2 / 평점 4.96 (23)</span>
+            <span class="t-sub">스스키노 도보 21분 (1.31km, 삿포로 2.36km)</span>
+          </td>
+          <td class="t-price"><strong>92,504원</strong><span class="t-sub">3박 277,513원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1817172478580522061?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">원스 토요히라, 기쿠스이역 도보 4분, 2026년 준공</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침대 2 / 평점 신규</span>
+            <span class="t-sub">스스키노 도보 22분 (1.34km, 삿포로 2.17km)</span>
+          </td>
+          <td class="t-price"><strong>96,929원</strong><span class="t-sub">3박 290,786원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/787964671714726469?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">식물원, 미술관 근처 객실</a>
+            <span class="t-sub"><span class="badge good">전체</span> 객실 2개 중 선택 / 평점 4.57 (167)</span>
+            <span class="t-sub">삿포로 도보 22분 (1.35km, 스스키노 1.68km)</span>
+          </td>
+          <td class="t-price"><strong>99,012원</strong><span class="t-sub">3박 297,037원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1285172151338730645?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">S203 나카지마 공원, 스스키노 도보권, 무료 주차</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 4 / 평점 4.86 (44)</span>
+            <span class="t-sub">스스키노 도보 22분 (1.36km, 삿포로 2.77km)</span>
+          </td>
+          <td class="t-price"><strong>88,841원</strong><span class="t-sub">3박 266,524원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1270721182228553531?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">S204 나카지마 공원, 스스키노 도보권, 무료 주차</a>
+            <span class="t-sub"><span class="badge good">전체</span> 침실 1, 침대 4 / 평점 4.71 (62)</span>
+            <span class="t-sub">스스키노 도보 22분 (1.36km, 삿포로 2.78km)</span>
+          </td>
+          <td class="t-price"><strong>88,841원</strong><span class="t-sub">3박 266,524원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1639695013186289443?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[메43] 더블 베드 2개, 나카지마 공원</a>
+            <span class="t-sub"><span class="badge warn">개인실</span> 더블 침대 2 / 평점 4.8 (10)</span>
+            <span class="t-sub">스스키노 도보 23분 (1.41km, 삿포로 2.88km)</span>
+          </td>
+          <td class="t-price"><strong>71,739원</strong><span class="t-sub">3박 215,218원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.airbnb.co.kr/rooms/1507769664371353675?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">B 1LDK 토로토로, 무료 주차, ReFa</a>
+            <span class="t-sub"><span class="badge warn">개인실</span> 침대 2 / 평점 4.98 (59)</span>
+            <span class="t-sub">스스키노 도보 23분 (1.43km, 삿포로 2.84km)</span>
+          </td>
+          <td class="t-price"><strong>99,902원</strong><span class="t-sub">3박 299,706원</span></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>참고, 호텔</h3>
+    <p class="small muted">아파트형은 아니지만 거리와 가격이 좋아 참고로 넣었습니다. GRIDS SAPPORO HOTEL &amp; HOSTEL과 plat hostel keikyu sapporo ichiba는 이름에 호스텔이 있어 도미토리 위험 때문에 뺐습니다.</p>
+    <div class="scroll">
+      <table class="stay-table">
+        <thead><tr><th>숙소</th><th>1박</th></tr></thead>
+        <tbody>
+        <tr>
+          <td>
+            <a href="https://www.agoda.com/theatel-sapporo-susukino/hotel/sapporo-jp.html" target="_blank" rel="noopener">Theatel Sapporo</a>
+            <span class="t-sub"><span class="badge">호텔</span> 평점 8.2 (2,218)</span>
+            <span class="t-sub">스스키노 도보 3분 (0.20km, 삿포로 1.45km)</span>
+          </td>
+          <td class="t-price"><strong>51,288원</strong><span class="t-sub">3박 153,864원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.agoda.com/sapporo-oriental-hotel/hotel/sapporo-jp.html" target="_blank" rel="noopener">Sapporo Oriental Hotel</a>
+            <span class="t-sub"><span class="badge">호텔</span> 평점 7.7 (3,350)</span>
+            <span class="t-sub">스스키노 도보 9분 (0.58km, 삿포로 2.07km)</span>
+          </td>
+          <td class="t-price"><strong>98,746원</strong><span class="t-sub">3박 296,238원</span></td>
+        </tr>
+        <tr>
+          <td>
+            <a href="https://www.agoda.com/hotel-rima-chocolat/hotel/sapporo-jp.html" target="_blank" rel="noopener">Hotel Rima chocolat</a>
+            <span class="t-sub"><span class="badge">호텔</span> 평점 7.4 (443)</span>
+            <span class="t-sub">스스키노 도보 12분 (0.71km, 삿포로 2.19km)</span>
+          </td>
+          <td class="t-price"><strong>92,777원</strong><span class="t-sub">3박 278,331원</span></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>어디까지 찾았나</h3>
+    <p class="small muted">에어비앤비는 12/11-14, 2인 조건에서 나온 224곳을 모두 받아 걸렀습니다. 아고다는 도시 전체 1,049곳 중 385곳(가격순과 추천순 상위)을 받았고, 나머지 664곳은 받지 못했습니다. 그 안에 역에서 가까운 아파트가 더 있을 가능성은 남아 있습니다.</p>
+  </section>
+
+</main>
+<footer class="wrap">
+  <p>26yvp, 2026 연말 여행 계획</p>
+</footer>
+</body>
+</html>
