@@ -93,6 +93,12 @@
   .pdf-list li:last-child { border-bottom: 0; }
   .pdf-list a { color: var(--accent); font-weight: 600; text-decoration: none; }
   .pdf-list a:hover { text-decoration: underline; }
+  .stay { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .stay-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+  .stay-item > a { flex: 1 1 250px; color: var(--accent); font-weight: 600; text-decoration: none; }
+  .stay-item > a:hover { text-decoration: underline; }
+  .stay-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stay-meta strong { color: var(--text); font-weight: 600; }
   .when { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   footer { padding: 0 0 40px; font-size: 12px; color: var(--muted); }
   @media (max-width: 720px) {
@@ -110,6 +116,7 @@
     </div>
     <div class="actions">
       <a class="btn" href="/">계획으로</a>
+      <a class="btn" href="#stay">숙소</a>
       <a class="btn" href="#pdf">PDF 목록</a>
     </div>
   </div>
@@ -239,6 +246,329 @@
       <li>징기스칸 12/12 19:30</li>
       <li>숙소: 삿포로 12/11~14, 도쿄 12/14~16</li>
     </ul>
+  </section>
+
+  <section class="card" id="stay">
+    <h2>삿포로 숙소 후보 (12/11-14, 3박)</h2>
+    <p class="small muted">2인, 1박 10만 원 이하, 삿포로역이나 스스키노역에서 1.5km 이내, 도미토리 제외로 걸렀습니다. 거리는 직선거리이고 도보 시간은 1.3배 보정한 값입니다. 아고다 가격은 세금 포함 1박가이며 조회할 때마다 조금씩 달라집니다. 뒤로 갈수록 역에서 멉니다.</p>
+
+    <h3>아고다, 아파트형 4곳</h3>
+    <ul class="stay">
+      <li class="stay-item">
+        <a href="https://www.agoda.com/aparthotel-status-susukino-2f3f/hotel/all/sapporo-jp.html" target="_blank" rel="noopener">Aparthotel STATUS SUSUKINO 2F3F4F5F</a>
+        <span class="badge good">아파트형</span>
+        <span class="stay-meta">스스키노 0.51km, 도보 8분 (삿포로 1.84km)</span>
+        <span class="stay-meta">1박 <strong>76,032원</strong> / 3박 228,096원</span>
+        <span class="stay-meta">평점 8.8 (159)</span>
+        <span class="stay-meta">특별 조건</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.agoda.com/open-sapporo-302/hotel/sapporo-jp.html" target="_blank" rel="noopener">신규 오픈! 서비스 아파트먼트 SAPPORO 나카지마 공원 302</a>
+        <span class="badge good">아파트형</span>
+        <span class="stay-meta">스스키노 0.72km, 도보 12분 (삿포로 2.14km)</span>
+        <span class="stay-meta">1박 <strong>74,963원</strong> / 3박 224,889원</span>
+        <span class="stay-meta">평점 6.2 (27)</span>
+        <span class="stay-meta">특별 조건</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.agoda.com/kiyaza-space-sapporo/hotel/sapporo-jp.html" target="_blank" rel="noopener">KIYAZA Space SAPPORO</a>
+        <span class="badge good">아파트형</span>
+        <span class="stay-meta">스스키노 0.88km, 도보 14분 (삿포로 1.58km)</span>
+        <span class="stay-meta">1박 <strong>88,271원</strong> / 3박 264,813원</span>
+        <span class="stay-meta">평점 7.7 (190)</span>
+        <span class="stay-meta">무료 취소</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.agoda.com/kiyaza-space-sapporo-2/hotel/sapporo-jp.html" target="_blank" rel="noopener">KIYAZA Space SAPPORO 2</a>
+        <span class="badge good">아파트형</span>
+        <span class="stay-meta">스스키노 0.88km, 도보 14분 (삿포로 1.58km)</span>
+        <span class="stay-meta">1박 <strong>93,201원</strong> / 3박 279,603원</span>
+        <span class="stay-meta">평점 7.9 (238)</span>
+        <span class="stay-meta">환불 불가</span>
+      </li>
+    </ul>
+
+    <h3>에어비앤비 31곳</h3>
+    <p class="small muted">전체 숙소와 개인실을 함께 넣었습니다. 개인실로 표시된 곳은 매물 페이지에서 전용 욕실과 주방을 확인했고 도미토리가 아닙니다. 취소 규정은 매물마다 날짜별로 달라 예약 화면에서 확인해야 합니다.</p>
+    <ul class="stay">
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1247527449651027776?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">S504 스스키노 다다미, 큰 테이블</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 0.68km, 도보 11분 (삿포로 1.80km)</span>
+        <span class="stay-meta">1박 <strong>95,658원</strong> / 3박 286,974원</span>
+        <span class="stay-meta">평점 4.58 (50)</span>
+        <span class="stay-meta">침실 1, 싱글 침대 2</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1475186353633955787?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[E87] 지하철 도보 7분, 더블 베드</a>
+        <span class="badge warn">개인실</span>
+        <span class="stay-meta">삿포로 0.74km, 도보 12분 (스스키노 1.04km)</span>
+        <span class="stay-meta">1박 <strong>77,456원</strong> / 3박 232,367원</span>
+        <span class="stay-meta">평점 4.36 (11)</span>
+        <span class="stay-meta">퀸 침대 1</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1475123852178677040?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[E86] 오도리역 도보 7분, 더블 베드</a>
+        <span class="badge warn">개인실</span>
+        <span class="stay-meta">삿포로 0.74km, 도보 12분 (스스키노 1.04km)</span>
+        <span class="stay-meta">1박 <strong>79,376원</strong> / 3박 238,128원</span>
+        <span class="stay-meta">평점 4.45 (20)</span>
+        <span class="stay-meta">퀸 침대 1</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1517781450882779488?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[E93] 역 도보권, 더블 베드, 엘리베이터</a>
+        <span class="badge warn">개인실</span>
+        <span class="stay-meta">삿포로 0.74km, 도보 12분 (스스키노 1.04km)</span>
+        <span class="stay-meta">1박 <strong>84,821원</strong> / 3박 254,462원</span>
+        <span class="stay-meta">평점 4.85 (20)</span>
+        <span class="stay-meta">더블 침대 1</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1155520296630781390?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">니시11조역 도보 12분, 스스키노역 도보 15분</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 0.85km, 도보 14분 (삿포로 1.82km)</span>
+        <span class="stay-meta">1박 <strong>90,833원</strong> / 3박 272,498원</span>
+        <span class="stay-meta">평점 4.73 (665)</span>
+        <span class="stay-meta">객실 19개 중 선택</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1791726221078237170?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">QL102 스스키노 번화가 도보권, 2026년 10월 오픈</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 0.91km, 도보 15분 (삿포로 2.26km)</span>
+        <span class="stay-meta">1박 <strong>83,195원</strong> / 3박 249,586원</span>
+        <span class="stay-meta">평점 신규</span>
+        <span class="stay-meta">침실 1, 침대 4</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1459988021550109251?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">오도리 공원, 스스키노 도보권, 2025 리노베이션, 1층</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 0.97km, 도보 16분 (삿포로 2.20km)</span>
+        <span class="stay-meta">1박 <strong>89,477원</strong> / 3박 268,432원</span>
+        <span class="stay-meta">평점 4.88 (42)</span>
+        <span class="stay-meta">침실 1, 이층 침대 2</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1585167458940653906?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[수23] 부지 내 무료 주차, 싱글 침대 3개</a>
+        <span class="badge warn">개인실</span>
+        <span class="stay-meta">스스키노 1.00km, 도보 16분 (삿포로 2.31km)</span>
+        <span class="stay-meta">1박 <strong>63,282원</strong> / 3박 189,847원</span>
+        <span class="stay-meta">평점 4.67 (9)</span>
+        <span class="stay-meta">싱글 침대 3</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1018012854879826167?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">나카지마 공원 도보 3분, 203호, 유료 주차</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.05km, 도보 17분 (삿포로 2.23km)</span>
+        <span class="stay-meta">1박 <strong>96,670원</strong> / 3박 290,009원</span>
+        <span class="stay-meta">평점 4.7 (77)</span>
+        <span class="stay-meta">침실 1, 퀸 침대 1</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/25387316?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[출리스 엥겔] 지하철역 도보 5분, 역 1정거장</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">삿포로 1.06km, 도보 17분 (스스키노 2.28km)</span>
+        <span class="stay-meta">1박 <strong>71,861원</strong> / 3박 215,583원</span>
+        <span class="stay-meta">평점 4.38 (643)</span>
+        <span class="stay-meta">객실 5개 중 선택</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1584620898351977099?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[카사 12] 삿포로 중심부, 싱글 침대 3개</a>
+        <span class="badge warn">개인실</span>
+        <span class="stay-meta">스스키노 1.10km, 도보 18분 (삿포로 1.90km)</span>
+        <span class="stay-meta">1박 <strong>87,709원</strong> / 3박 263,126원</span>
+        <span class="stay-meta">평점 4.67 (9)</span>
+        <span class="stay-meta">싱글 침대 3</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1633664255442160981?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">지하철역 바로 앞, 삿포로 중심 2인실, 세탁기</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">삿포로 1.10km, 도보 18분 (스스키노 2.47km)</span>
+        <span class="stay-meta">1박 <strong>95,445원</strong> / 3박 286,335원</span>
+        <span class="stay-meta">평점 없음</span>
+        <span class="stay-meta">침실 1, 더블 침대 1</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1041411783215036439?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">SK42 스스키노 주변, 무료 주차 1대</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.11km, 도보 18분 (삿포로 2.01km)</span>
+        <span class="stay-meta">1박 <strong>85,494원</strong> / 3박 256,483원</span>
+        <span class="stay-meta">평점 4.66 (47)</span>
+        <span class="stay-meta">침실 1, 침대 3</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/34052186?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">SK32 스스키노 주변, 무료 주차 1대</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.11km, 도보 18분 (삿포로 2.02km)</span>
+        <span class="stay-meta">1박 <strong>91,302원</strong> / 3박 273,905원</span>
+        <span class="stay-meta">평점 4.62 (84)</span>
+        <span class="stay-meta">침실 1, 침대 3</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1041419146964097559?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">SK12 스스키노 주변, 1층, 무료 주차 1대</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.11km, 도보 18분 (삿포로 2.01km)</span>
+        <span class="stay-meta">1박 <strong>91,302원</strong> / 3박 273,905원</span>
+        <span class="stay-meta">평점 4.63 (43)</span>
+        <span class="stay-meta">침실 1, 침대 3</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/34051613?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">SK11 스스키노 주변, 1층, 무료 주차 1대</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.11km, 도보 18분 (삿포로 2.02km)</span>
+        <span class="stay-meta">1박 <strong>91,302원</strong> / 3박 273,905원</span>
+        <span class="stay-meta">평점 4.56 (117)</span>
+        <span class="stay-meta">침실 1, 침대 3</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/874988667936849111?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">SK33 스스키노 주변, 무료 주차 1대</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.11km, 도보 18분 (삿포로 2.01km)</span>
+        <span class="stay-meta">1박 <strong>91,302원</strong> / 3박 273,905원</span>
+        <span class="stay-meta">평점 4.57 (70)</span>
+        <span class="stay-meta">침실 1, 침대 3</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1502007624878306296?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">HS402 니시11초메역 도보 15분, 호텔 리넨</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.18km, 도보 19분 (삿포로 2.14km)</span>
+        <span class="stay-meta">1박 <strong>73,647원</strong> / 3박 220,942원</span>
+        <span class="stay-meta">평점 4.82 (11)</span>
+        <span class="stay-meta">침실 1, 침대 2</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1657042461052921595?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">화월 202</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.23km, 도보 20분 (삿포로 2.10km)</span>
+        <span class="stay-meta">1박 <strong>88,596원</strong> / 3박 265,788원</span>
+        <span class="stay-meta">평점 4.6 (10)</span>
+        <span class="stay-meta">침대 3</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1651958500230633766?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">화월 203</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.23km, 도보 20분 (삿포로 2.10km)</span>
+        <span class="stay-meta">1박 <strong>90,560원</strong> / 3박 271,680원</span>
+        <span class="stay-meta">평점 4.8 (10)</span>
+        <span class="stay-meta">침대 3</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1656982053499887248?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">R26 신축 디자이너 아파트, 유흥가 도보 10분</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.23km, 도보 20분 (삿포로 2.10km)</span>
+        <span class="stay-meta">1박 <strong>99,891원</strong> / 3박 299,673원</span>
+        <span class="stay-meta">평점 4.8 (15)</span>
+        <span class="stay-meta">침실 1, 침대 3</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1502020173768631655?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">HS407 니시11초메역 도보 15분, 호텔 리넨</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.25km, 도보 20분 (삿포로 2.21km)</span>
+        <span class="stay-meta">1박 <strong>73,647원</strong> / 3박 220,942원</span>
+        <span class="stay-meta">평점 4.71 (17)</span>
+        <span class="stay-meta">침실 1, 침대 2</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/927279299268734635?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">삿포로역 2정거장, 최대 6명, 침실 2개</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">삿포로 1.26km, 도보 20분 (스스키노 2.36km)</span>
+        <span class="stay-meta">1박 <strong>91,378원</strong> / 3박 274,135원</span>
+        <span class="stay-meta">평점 4.46 (81)</span>
+        <span class="stay-meta">침실 2, 침대 2</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1288030876772796311?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">Aim Kita-Jujo, 히가시야쿠쇼마에역 도보 3분</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">삿포로 1.26km, 도보 20분 (스스키노 2.31km)</span>
+        <span class="stay-meta">1박 <strong>98,197원</strong> / 3박 294,591원</span>
+        <span class="stay-meta">평점 4.81 (108)</span>
+        <span class="stay-meta">침대 5</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1551948568111686819?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">스스키노 도보권, 따뜻한 분위기, 성인 2명</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.31km, 도보 21분 (삿포로 2.36km)</span>
+        <span class="stay-meta">1박 <strong>92,504원</strong> / 3박 277,513원</span>
+        <span class="stay-meta">평점 4.96 (23)</span>
+        <span class="stay-meta">침실 1, 침대 2</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1817172478580522061?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">원스 토요히라, 기쿠스이역 도보 4분, 2026년 준공</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.34km, 도보 22분 (삿포로 2.17km)</span>
+        <span class="stay-meta">1박 <strong>96,929원</strong> / 3박 290,786원</span>
+        <span class="stay-meta">평점 신규</span>
+        <span class="stay-meta">침대 2</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/787964671714726469?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">식물원, 미술관 근처 객실</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">삿포로 1.35km, 도보 22분 (스스키노 1.68km)</span>
+        <span class="stay-meta">1박 <strong>99,012원</strong> / 3박 297,037원</span>
+        <span class="stay-meta">평점 4.57 (167)</span>
+        <span class="stay-meta">객실 2개 중 선택</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1285172151338730645?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">S203 나카지마 공원, 스스키노 도보권, 무료 주차</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.36km, 도보 22분 (삿포로 2.77km)</span>
+        <span class="stay-meta">1박 <strong>88,841원</strong> / 3박 266,524원</span>
+        <span class="stay-meta">평점 4.86 (44)</span>
+        <span class="stay-meta">침실 1, 침대 4</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1270721182228553531?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">S204 나카지마 공원, 스스키노 도보권, 무료 주차</a>
+        <span class="badge good">전체</span>
+        <span class="stay-meta">스스키노 1.36km, 도보 22분 (삿포로 2.78km)</span>
+        <span class="stay-meta">1박 <strong>88,841원</strong> / 3박 266,524원</span>
+        <span class="stay-meta">평점 4.71 (62)</span>
+        <span class="stay-meta">침실 1, 침대 4</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1639695013186289443?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">[메43] 더블 베드 2개, 나카지마 공원</a>
+        <span class="badge warn">개인실</span>
+        <span class="stay-meta">스스키노 1.41km, 도보 23분 (삿포로 2.88km)</span>
+        <span class="stay-meta">1박 <strong>71,739원</strong> / 3박 215,218원</span>
+        <span class="stay-meta">평점 4.8 (10)</span>
+        <span class="stay-meta">더블 침대 2</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.airbnb.co.kr/rooms/1507769664371353675?adults=2&check_in=2026-12-11&check_out=2026-12-14" target="_blank" rel="noopener">B 1LDK 토로토로, 무료 주차, ReFa</a>
+        <span class="badge warn">개인실</span>
+        <span class="stay-meta">스스키노 1.43km, 도보 23분 (삿포로 2.84km)</span>
+        <span class="stay-meta">1박 <strong>99,902원</strong> / 3박 299,706원</span>
+        <span class="stay-meta">평점 4.98 (59)</span>
+        <span class="stay-meta">침대 2</span>
+      </li>
+    </ul>
+
+    <h3>참고, 호텔</h3>
+    <p class="small muted">아파트형은 아니지만 거리와 가격이 좋아 참고로 넣었습니다. GRIDS SAPPORO HOTEL &amp; HOSTEL과 plat hostel keikyu sapporo ichiba는 이름에 호스텔이 있어 도미토리 위험 때문에 뺐습니다.</p>
+    <ul class="stay">
+      <li class="stay-item">
+        <a href="https://www.agoda.com/theatel-sapporo-susukino/hotel/sapporo-jp.html" target="_blank" rel="noopener">Theatel Sapporo</a>
+        <span class="badge">호텔</span>
+        <span class="stay-meta">스스키노 0.20km, 도보 3분 (삿포로 1.45km)</span>
+        <span class="stay-meta">1박 <strong>51,288원</strong> / 3박 153,864원</span>
+        <span class="stay-meta">평점 8.2 (2,218)</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.agoda.com/sapporo-oriental-hotel/hotel/sapporo-jp.html" target="_blank" rel="noopener">Sapporo Oriental Hotel</a>
+        <span class="badge">호텔</span>
+        <span class="stay-meta">스스키노 0.58km, 도보 9분 (삿포로 2.07km)</span>
+        <span class="stay-meta">1박 <strong>98,746원</strong> / 3박 296,238원</span>
+        <span class="stay-meta">평점 7.7 (3,350)</span>
+      </li>
+      <li class="stay-item">
+        <a href="https://www.agoda.com/hotel-rima-chocolat/hotel/sapporo-jp.html" target="_blank" rel="noopener">Hotel Rima chocolat</a>
+        <span class="badge">호텔</span>
+        <span class="stay-meta">스스키노 0.71km, 도보 12분 (삿포로 2.19km)</span>
+        <span class="stay-meta">1박 <strong>92,777원</strong> / 3박 278,331원</span>
+        <span class="stay-meta">평점 7.4 (443)</span>
+      </li>
+    </ul>
+
+    <h3>어디까지 찾았나</h3>
+    <p class="small muted">에어비앤비는 12/11-14, 2인 조건에서 나온 224곳을 모두 받아 걸렀습니다. 아고다는 도시 전체 1,049곳 중 385곳(가격순과 추천순 상위)을 받았고, 나머지 664곳은 받지 못했습니다. 그 안에 역에서 가까운 아파트가 더 있을 가능성은 남아 있습니다.</p>
   </section>
 
   <section class="card" id="pdf">
