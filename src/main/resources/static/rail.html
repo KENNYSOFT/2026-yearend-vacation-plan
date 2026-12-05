@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2456d3">
+<title>삿포로 철도 일정</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --border: #dde1e7;
+    --text: #1b2330;
+    --muted: #5d6877;
+    --accent: #2456d3;
+    --accent-soft: #e7edfc;
+    --on-accent: #ffffff;
+    --good: #1c7547;
+    --good-soft: #e1f3e8;
+    --warn: #935700;
+    --warn-soft: #fcf0d9;
+    --bad: #b3261e;
+    --bad-soft: #fce8e6;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1217;
+      --surface: #161b22;
+      --surface-2: #1d242d;
+      --border: #2b3440;
+      --text: #e5e9ef;
+      --muted: #98a3b1;
+      --accent: #84a6ff;
+      --accent-soft: #1b2744;
+      --on-accent: #0e1217;
+      --good: #63d29c;
+      --good-soft: #13301f;
+      --warn: #f2b65e;
+      --warn-soft: #362812;
+      --bad: #ff8b82;
+      --bad-soft: #3a1b19;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+  .top { background: var(--bg); border-bottom: 1px solid var(--border); }
+  .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-top: 18px; padding-bottom: 14px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  h2 { margin: 0 0 12px; font-size: 17px; }
+  h3 { margin: 20px 0 8px; font-size: 14px; }
+  p { margin: 0 0 10px; }
+  .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.3; text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); }
+  main { padding-top: 16px; padding-bottom: 56px; }
+  .card { margin-bottom: 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .kv { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+  .kv dt { font-size: 12px; color: var(--muted); }
+  .kv dd { margin: 2px 0 0; font-size: 14px; }
+  .kv a { color: var(--accent); text-decoration: none; }
+  .kv a:hover { text-decoration: underline; }
+  .scroll { overflow-x: auto; }
+  .itin { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .itin th, .itin td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  .itin th { font-size: 11px; color: var(--muted); font-weight: 600; background: var(--surface-2); }
+  .itin td.t { width: 5.6em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .itin td.d { width: 4.2em; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .itin td.f { width: 4.4em; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .itin td small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+  .itin tbody tr:last-child td { border-bottom: 0; }
+  .day { margin-bottom: 18px; }
+  .day:last-child { margin-bottom: 0; }
+  .day h3 { margin-top: 0; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; }
+  .badge.good { background: var(--good-soft); color: var(--good); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .note { padding: 10px 14px; border-radius: 10px; font-size: 13px; }
+  .note + .note { margin-top: 8px; }
+  .note.good { background: var(--good-soft); color: var(--good); }
+  .note.warn { background: var(--warn-soft); color: var(--warn); }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  table.sum { width: 100%; max-width: 420px; border-collapse: collapse; font-size: 13px; }
+  table.sum th, table.sum td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; font-variant-numeric: tabular-nums; }
+  table.sum th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; }
+  table.sum td:first-child, table.sum th:first-child { text-align: left; }
+  footer { padding: 0 0 40px; font-size: 12px; color: var(--muted); }
+  @media (max-width: 720px) {
+    h1 { font-size: 19px; }
+    .top-row { padding-top: 14px; }
+    .itin { font-size: 12px; }
+    .itin th, .itin td { padding: 6px 5px; }
+    .itin td.t { width: 5.2em; }
+    .itin td.d { width: 3.4em; }
+    .itin td.f { width: 4.2em; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div>
+      <h1>삿포로 철도 일정</h1>
+      <p class="sub">2026.12.11-14, 삿포로-후라노 에어리어 패스 기준</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="/plan.html">일정표</a>
+      <a class="btn" href="/stay.html">숙소 후보</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="card">
+    <h2>요약</h2>
+    <div class="grid">
+      <dl class="kv"><dt>패스</dt><dd><a href="https://www.jrhokkaido.co.jp/global/korean/ticket/railpass/index.html#furano" target="_blank" rel="noopener">삿포로-후라노 에어리어 패스</a><br>11,000엔, 사전 구입</dd></dl>
+      <dl class="kv"><dt>개별 발권 정가</dt><dd>24,540엔<br>u시트 6회 포함</dd></dl>
+      <dl class="kv"><dt>차이</dt><dd>13,540엔 절약<br>사전 구입 기준</dd></dl>
+      <dl class="kv"><dt>시각 기준</dt><dd>2026년 12월 시각표<br>출발 전 재확인</dd></dl>
+    </div>
+    <p class="small muted" style="margin-top:12px">아래 시각은 12월 시각표로 조회한 값입니다. JR 구간은 모두 패스에 포함되고, 운임은 개별 발권할 때의 정가입니다. u시트는 정가 1,000엔이 붙지만 패스로는 무료입니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>일자별 열차</h2>
+
+    <div class="day">
+      <h3>12/11 금요일, 신치토세에서 삿포로 <span class="badge">패스 시작</span></h3>
+      <div class="scroll">
+        <table class="itin">
+          <thead><tr><th>시각</th><th>구간과 열차</th><th>소요</th><th>운임</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="t">13:15-13:50</td>
+              <td>신치토세 공항역에서 패스 교환<small>여권 원본, 발매기 7:00-22:00, 시작일 12/11로 지정</small></td>
+              <td class="d">35분</td>
+              <td class="f">-</td>
+            </tr>
+            <tr>
+              <td class="t">13:59-14:37</td>
+              <td>신치토세 → 삿포로<small>쾌속 에어포트 91호, u시트 4호차</small></td>
+              <td class="d">38분</td>
+              <td class="f">1,230</td>
+            </tr>
+            <tr>
+              <td class="t">14:50-15:00</td>
+              <td>삿포로 → 오도리<small>지하철 난보쿠선, 패스 대상 아님</small></td>
+              <td class="d">10분</td>
+              <td class="f">210</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" style="margin-top:8px">짐을 락커에 넣고 지하철과 택시로 양조장과 박물관을 돕니다. 12/11 JR은 공항 구간뿐입니다.</p>
+    </div>
+
+    <div class="day">
+      <h3>12/12 토요일, 비에이 <span class="badge">왕복 12,640엔</span></h3>
+      <div class="scroll">
+        <table class="itin">
+          <thead><tr><th>시각</th><th>구간과 열차</th><th>소요</th><th>운임</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="t">07:13-08:40</td>
+              <td>삿포로 → 아사히카와<small>특급 라일락 3호, 지정석, 통과 발권</small></td>
+              <td class="d">1시간 27분</td>
+              <td class="f">6,320</td>
+            </tr>
+            <tr>
+              <td class="t">08:44-09:17</td>
+              <td>아사히카와 → 비에이<small>후라노선 보통 1751D, 위 표에 포함</small></td>
+              <td class="d">33분</td>
+              <td class="f">-</td>
+            </tr>
+            <tr>
+              <td class="t">13:11-13:43</td>
+              <td>비에이 → 아사히카와<small>후라노선 보통 1756D, 통과 발권</small></td>
+              <td class="d">32분</td>
+              <td class="f">6,320</td>
+            </tr>
+            <tr>
+              <td class="t">14:00-15:25</td>
+              <td>아사히카와 → 삿포로<small>특급 라일락 24호, 지정석, 위 표에 포함</small></td>
+              <td class="d">1시간 25분</td>
+              <td class="f">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" style="margin-top:8px">삿포로 15:25 도착이라 저녁 전에 온천과 모이와 야경을 넣을 수 있습니다. 비에이에서 13:11을 놓치면 다음 편은 14시대입니다.</p>
+    </div>
+
+    <div class="day">
+      <h3>12/13 일요일, 에니와와 오타루 <span class="badge">3,440엔</span></h3>
+      <div class="scroll">
+        <table class="itin">
+          <thead><tr><th>시각</th><th>구간과 열차</th><th>소요</th><th>운임</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="t">12:34-13:03</td>
+              <td>삿포로 → 사포로 비어 가든<small>구간쾌속 에어포트 84호, u시트 4호차, 이 역은 구간쾌속만 정차</small></td>
+              <td class="d">29분</td>
+              <td class="f">920</td>
+            </tr>
+            <tr>
+              <td class="t">15:52-16:23</td>
+              <td>사포로 비어 가든 → 삿포로<small>구간쾌속 에어포트 115호, u시트 4호차, 투어 뒤 도보 10분</small></td>
+              <td class="d">31분</td>
+              <td class="f">920</td>
+            </tr>
+            <tr>
+              <td class="t">17:11-17:47</td>
+              <td>삿포로 → 오타루<small>쾌속 에어포트 131호, u시트 4호차</small></td>
+              <td class="d">36분</td>
+              <td class="f">800</td>
+            </tr>
+            <tr>
+              <td class="t">19:00-19:34</td>
+              <td>오타루 → 삿포로<small>쾌속 에어포트 170호, u시트 4호차</small></td>
+              <td class="d">34분</td>
+              <td class="f">800</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" style="margin-top:8px">접수는 13:45까지입니다. 13:03 도착이면 도보 10분 뒤 13:13이라 30분 여유가 있습니다.</p>
+    </div>
+
+    <div class="day">
+      <h3>12/14 월요일, 신치토세로 <span class="badge">1,230엔</span></h3>
+      <div class="scroll">
+        <table class="itin">
+          <thead><tr><th>시각</th><th>구간과 열차</th><th>소요</th><th>운임</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="t">07:48-08:36</td>
+              <td>삿포로 → 신치토세<small>쾌속 에어포트 28호, u시트 4호차, 공항역 08:27과 터미널 08:36</small></td>
+              <td class="d">48분</td>
+              <td class="f">1,230</td>
+            </tr>
+            <tr>
+              <td class="t">09:30</td>
+              <td>신치토세 → 나리타<small>항공, JR 아님</small></td>
+              <td class="d">-</td>
+              <td class="f">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" style="margin-top:8px">항공 09:30보다 54분 앞입니다. 더 여유를 두려면 07:34 출발 편으로 08:23에 도착해도 됩니다.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>비용 합계</h2>
+    <table class="sum">
+      <tbody>
+        <tr><th>12/11</th><td>1,230엔</td></tr>
+        <tr><th>12/12</th><td>12,640엔</td></tr>
+        <tr><th>12/13</th><td>3,440엔</td></tr>
+        <tr><th>12/14</th><td>1,230엔</td></tr>
+        <tr><th>JR 합계</th><td>18,540엔</td></tr>
+        <tr><th>u시트 6회</th><td>6,000엔</td></tr>
+        <tr><th>개별 발권 합계</th><td>24,540엔</td></tr>
+        <tr><th>패스</th><td>11,000엔</td></tr>
+      </tbody>
+    </table>
+    <div class="note good" style="margin-top:12px">개별 발권 24,540엔, 패스 11,000엔으로 13,540엔 차이입니다.</div>
+    <div class="note warn">12/12 비에이 왕복을 아사히카와에서 끊어 사면 편도 6,120엔으로 200엔 쌉니다. 패스를 쓰면 해당 없는 이야기입니다.</div>
+  </section>
+
+  <section class="card">
+    <h2>패스 사용법</h2>
+    <ul>
+      <li>파는 곳은 신치토세 공항역, 삿포로역, 아사히카와역 세 곳입니다. 사전 구입 11,000엔, 역 구입 12,000엔입니다.</li>
+      <li>교환과 구입에 여권 원본이 필요합니다. 사본과 재류카드는 안 됩니다.</li>
+      <li>특급과 u시트 모두 승차 전에 지정석을 받아야 합니다. 패스 본권으로 발매기에서 무료로 뽑습니다.</li>
+      <li>개찰구에는 패스 본권만 넣고 지나갑니다. 지정석권으로는 통과가 안 됩니다.</li>
+      <li>특급이 만석이면 카무이와 라일락은 패스만으로 서서 탈 수 있습니다.</li>
+      <li>패스로는 지하철, 노면전차, JR 버스, 비에이 시내 버스가 안 됩니다.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>주의</h2>
+    <ul>
+      <li>시각은 2026년 12월 시각표 조회 값입니다. 12월에 다이어가 바뀌면 달라질 수 있으니 출발 전에 다시 봐 주세요.</li>
+      <li>12/11 13:59편은 패스 교환과 수하물 수취 시간을 넣은 선택입니다. 수속이 빠르면 한 편 앞 열차로도 갈 수 있습니다.</li>
+      <li>12/13 사포로 비어 가든역은 구간쾌속만 서므로, 쾌속이나 특별쾌속을 타면 에니와역에서 갈아타야 합니다.</li>
+      <li>12/14 항공이 09:30이라 07:48 출발로 잡았습니다. 공항 터미널 08:36 도착이라 54분 전입니다. 체크인 마감이 빠듯하면 07:34 편으로 앞당기면 됩니다.</li>
+    </ul>
+  </section>
+
+</main>
+<footer class="wrap">
+  <p>26yvp, 2026 연말 여행 계획</p>
+</footer>
+</body>
+</html>
