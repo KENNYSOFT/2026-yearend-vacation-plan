@@ -1,0 +1,3 @@
+[submodule "trip"]
+	path = trip
+	url = git@github.com:inerplat/trip.git
