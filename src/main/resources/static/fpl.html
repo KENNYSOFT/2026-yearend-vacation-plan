@@ -99,6 +99,7 @@
   .item .name { font-weight: 600; }
   .item .meta { font-size: 12px; color: var(--muted); }
   .empty { padding: 14px; border: 1px dashed var(--border); border-radius: 10px; color: var(--muted); font-size: 13px; text-align: center; }
+  pre.rawtext { margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text); font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
 </style>
 </head>
 <body>
@@ -146,6 +147,15 @@
   </section>
 
   <section class="card">
+    <h2>보관된 원문 <span class="badge good">PTA531, 2026-12-09</span></h2>
+    <p class="small muted">유비카이스 i-ARO에서 받은 값 그대로입니다. 2026-12-09 편이고, 2026-12-11 편 계획서는 그날 제출됩니다. 같은 편명이라 항로와 고도는 이 값으로 미리 볼 수 있습니다.</p>
+    <pre class="rawtext" id="archivedRaw"></pre>
+    <div class="actions row-actions">
+      <button class="btn" id="loadArchived" type="button">이 원문 해석</button>
+    </div>
+  </section>
+
+  <section class="card">
     <h2>보관함</h2>
     <p class="small muted">이 브라우저에만 저장됩니다.</p>
     <div class="items" id="archive"></div>
@@ -157,6 +167,20 @@
   "use strict";
 
   var STORE_KEY = "fpl-archive-v1";
+
+  var ARCHIVED = [
+    "CVA5567",
+    "FF RKRRZQZX RKSIZPZX",
+    "082114 RKSSPTAO",
+    " (FPL-PTA531-IS",
+    " -A332/H-SDE1E2E3FGHIJ3J4J5M1P2RWYZ/LB1D1",
+    " -RKSI0105",
+    " -N0475F350 DCT EGOBA Y697 TORUS/N0474F370 Y697 LANAT Y51 SAMON Y14",
+    "  GOLDO Y19 MRE Y13 SIRAO Y139 NAVER DCT",
+    " -RJCC0202 RJAA",
+    " -PBN/A1B1C1D1L1O1S2 DAT/1FANSP SUR/RSP180 DOF/261209 REG/HL8709",
+    "  EET/RJJJ0037 SEL/ACBR CODE/71C709 RMK/TCAS II EQUIPPED)"
+  ].join("\n");
 
   var AIRPORTS = {
     RKSI: "인천", RKSS: "김포", RKPC: "제주", RKPK: "김해",
@@ -242,6 +266,8 @@
   function parseFpl(input) {
     var text = String(input || "").trim();
     if (!text) return null;
+    var start = text.search(/\(?\s*FPL-/i);
+    if (start > 0) text = text.slice(start).trim();
     var out = {
       callsign: "", rules: "", flightType: "", type: "", equipment: "",
       adep: "", eobt: "", route: "", ades: "", eet: "", altn: "", other: "", suppl: "",
@@ -267,8 +293,18 @@
       if (parts[0]) out.route = parts.shift();
       var m16 = /^([A-Z]{4})(\d{4})(?:\s+([A-Z]{4}(?:\s+[A-Z]{4})*))?$/.exec(parts[0] || "");
       if (m16) { out.ades = m16[1]; out.eet = m16[2]; out.altn = m16[3] || ""; parts.shift(); }
-      if (parts.length > 1) { out.other = parts.shift(); }
-      if (parts[0]) { out.suppl = parts[0]; }
+      var rest = parts.filter(Boolean);
+      if (rest.length) {
+        var isSuppl = function (t) { return /^E\//.test(t) || /^[PRSJDANC]\//.test(t); };
+        if (isSuppl(rest[0])) {
+          out.suppl = rest.join(" ");
+        } else if (rest.length > 1 && isSuppl(rest[rest.length - 1])) {
+          out.suppl = rest.pop();
+          out.other = rest.join(" ");
+        } else {
+          out.other = rest.join(" ");
+        }
+      }
     } else {
       out.mode = "box";
       var toks = text.split(/\s+/).filter(Boolean);
@@ -484,6 +520,13 @@
   });
 
   renderArchive();
+
+  $("archivedRaw").textContent = ARCHIVED;
+  $("loadArchived").addEventListener("click", function () {
+    $("raw").value = ARCHIVED;
+    render(ARCHIVED);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 })();
 </script>
 </body>
