@@ -144,11 +144,28 @@
         <tbody></tbody>
       </table>
     </div>
+
+    <h3>탑재 장비</h3>
+    <p class="small muted">10a는 통신과 항법, 접근 장비이고 10b는 감시 장비입니다. 같은 글자라도 두 칸에서 뜻이 다릅니다.</p>
+    <div class="scroll">
+      <table id="eqTable">
+        <thead><tr><th>구분</th><th>코드</th><th>뜻</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3>18 기타 항목</h3>
+    <div class="scroll">
+      <table id="item18Table">
+        <thead><tr><th>항목</th><th>값</th><th>뜻</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
   </section>
 
   <section class="card">
     <h2>보관된 원문 <span class="badge good">PTA531, 2026-12-09</span></h2>
-    <p class="small muted">유비카이스 i-ARO에서 받은 값 그대로입니다. 2026-12-09 편이고, 2026-12-11 편 계획서는 그날 제출됩니다. 같은 편명이라 항로와 고도는 이 값으로 미리 볼 수 있습니다.</p>
+    <p class="small muted">유비카이스 i-ARO에서 받은 값 그대로입니다. 2026-12-09 편이고, 2026-12-11 편 계획서는 그날 출발 4시간 전쯤 제출됩니다. 같은 편명이라 항로와 고도는 이 값으로 미리 볼 수 있습니다.</p>
     <pre class="rawtext" id="archivedRaw"></pre>
     <div class="actions row-actions">
       <button class="btn" id="loadArchived" type="button">이 원문 해석</button>
@@ -197,6 +214,103 @@
   var FLIGHT_TYPES = {
     S: "정기", N: "비정기", G: "일반항공", M: "군용", X: "기타"
   };
+
+  var TZ = {
+    RKSI: { o: 9, n: "KST" }, RKSS: { o: 9, n: "KST" }, RKPC: { o: 9, n: "KST" }, RKPK: { o: 9, n: "KST" },
+    RJCC: { o: 9, n: "JST" }, RJAA: { o: 9, n: "JST" }, RJTT: { o: 9, n: "JST" }, RJBB: { o: 9, n: "JST" }, RJFF: { o: 9, n: "JST" },
+    VHHH: { o: 8, n: "HKT" }, ZGSZ: { o: 8, n: "CST" }, ZSPD: { o: 8, n: "CST" }, RPLL: { o: 8, n: "PHT" }, WSSS: { o: 8, n: "SGT" },
+    VTBS: { o: 7, n: "ICT" }, KLAX: { o: -8, n: "PST" }, KSFO: { o: -8, n: "PST" }, KJFK: { o: -5, n: "EST" },
+    PHNL: { o: -10, n: "HST" }, YMML: { o: 11, n: "AEDT" }
+  };
+
+  var EQ10A = {
+    N: "통신, 항법, 접근 장비 없음", S: "VHF 무전, VOR, ILS (표준 장비)",
+    A: "GBAS 착륙 시스템", B: "LPV (SBAS 기반 APV)", C: "LORAN C", D: "DME",
+    E1: "FMC WPR ACARS", E2: "D-FIS ACARS", E3: "PDC ACARS",
+    F: "ADF", G: "GNSS", H: "HF 무전", I: "관성항법(INS/IRS)",
+    J1: "CPDLC ATN VDL Mode 2", J2: "CPDLC FANS 1/A HFDL", J3: "CPDLC FANS 1/A VDL Mode A",
+    J4: "CPDLC FANS 1/A VDL Mode 2", J5: "CPDLC FANS 1/A 인마샛", J6: "CPDLC FANS 1/A MTSAT", J7: "CPDLC FANS 1/A 이리디움",
+    K: "MLS", L: "ILS", M1: "ATC 음성 인마샛", M2: "ATC 음성 MTSAT", M3: "ATC 음성 이리디움",
+    O: "VOR", P1: "RCP400", P2: "RCP240", P3: "RCP400 (위성 음성)",
+    P4: "예약", P5: "예약", P6: "예약", P7: "예약", P8: "예약", P9: "예약", Q: "예약",
+    R: "PBN 승인 (세부 규격은 18 PBN/)", T: "TACAN", U: "UHF 무전", V: "VHF 무전",
+    W: "RVSM 승인", X: "MNPS 승인", Y: "8.33 kHz VHF 간격", Z: "기타 (18의 NAV/, COM/, DAT/ 참조)"
+  };
+
+  var EQ10B = {
+    N: "감시 장비 없음", A: "Mode A 트랜스폰더", C: "Mode A/C",
+    E: "Mode S, 식별과 고도", H: "Mode S, 식별, 고도, 향상 감시",
+    I: "Mode S, 식별만", L: "Mode S, 식별, 고도, 확장 스콰이터, 향상 감시",
+    P: "Mode S, 고도만", S: "Mode S, 식별과 고도", X: "Mode S, 식별과 고도 없음",
+    B1: "ADS-B out (1090 MHz)", B2: "ADS-B out/in (1090 MHz)",
+    U1: "ADS-B out (UAT)", U2: "ADS-B out/in (UAT)",
+    V1: "ADS-B out (VDL Mode 4)", V2: "ADS-B out/in (VDL Mode 4)",
+    D1: "ADS-C FANS 1/A", G1: "ADS-C ATN"
+  };
+
+  var ITEM18 = {
+    PBN: "성능기반항법 승인. 뒤 코드는 승인된 RNAV/RNP 규격입니다.",
+    NAV: "항법 장비와 성능", COM: "통신 장비", DAT: "데이터링크 서비스",
+    SUR: "감시 장비 성능", DOF: "운항 날짜", REG: "항공기 등록기호",
+    EET: "비행정보구역별 경과 시간", SEL: "SELCAL 코드", CODE: "Mode S 24비트 주소",
+    RMK: "비고", OPR: "운항자", STS: "특별 취급 상태", PER: "성능 등급",
+    ALTN: "비표준 교체공항", RALT: "항로상 교체공항", TALT: "이륙 교체공항",
+    RIF: "변경 도착지로 가는 항로", DLE: "데이터링크 지연", EUR: "유럽 지역 부가 정보",
+    DEP: "출발지", DEST: "도착지"
+  };
+
+  function localOf(code, utcHHMM) {
+    var tz = TZ[code];
+    if (!tz || !/^\d{4}$/.test(utcHHMM || "")) return null;
+    var total = Number(utcHHMM.slice(0, 2)) * 60 + Number(utcHHMM.slice(2)) + tz.o * 60;
+    var shift = Math.floor(total / 1440);
+    total = ((total % 1440) + 1440) % 1440;
+    return { time: pad2(Math.floor(total / 60)) + ":" + pad2(total % 60), shift: shift, name: tz.n };
+  }
+
+  function dayNote(shift) {
+    if (shift === 1) return " 다음 날";
+    if (shift > 1) return " " + shift + "일 뒤";
+    if (shift === -1) return " 전날";
+    if (shift < -1) return " " + Math.abs(shift) + "일 전";
+    return "";
+  }
+
+  function decodeDof(code) {
+    var m = /^(\d{2})(\d{2})(\d{2})$/.exec(code || "");
+    if (!m) return code;
+    return (m[1] >= "50" ? "19" : "20") + m[1] + "-" + m[2] + "-" + m[3];
+  }
+
+  function splitEquipment(eq) {
+    var parts = String(eq || "").split("/");
+    function toks(s) {
+      var out = [];
+      var re = /([A-Z])(\d)?/g;
+      var m;
+      while ((m = re.exec(s))) out.push(m[1] + (m[2] || ""));
+      return out;
+    }
+    return { a: toks(parts[0] || ""), b: toks(parts.slice(1).join("/")) };
+  }
+
+  function parseItem18(text) {
+    var toks = String(text || "").split(/\s+/).filter(Boolean);
+    var out = [];
+    var cur = null;
+    for (var i = 0; i < toks.length; i++) {
+      var m = /^([A-Z]{2,5})\/(.*)$/.exec(toks[i]);
+      if (m) {
+        cur = { key: m[1], value: m[2] };
+        out.push(cur);
+      } else if (cur) {
+        cur.value += (cur.value ? " " : "") + toks[i];
+      } else {
+        out.push({ key: "", value: toks[i] });
+      }
+    }
+    return out;
+  }
 
   function $(id) { return document.getElementById(id); }
 
@@ -391,9 +505,9 @@
     if (p.adep) {
       depText = esc(p.adep) + (airportName(p.adep) ? " " + esc(airportName(p.adep)) : "");
       if (p.eobt) {
-        var kst = toKst(p.eobt);
         depText += " " + esc(hhmm(p.eobt)) + " UTC";
-        if (kst) depText += " (" + esc(kst.time) + " KST" + (kst.nextDay ? ", 다음 날" : "") + ")";
+        var depLocal = localOf(p.adep, p.eobt);
+        if (depLocal) depText += " (" + esc(depLocal.time) + " " + esc(depLocal.name) + esc(dayNote(depLocal.shift)) + ")";
       }
     }
 
@@ -405,9 +519,11 @@
         var minutes = Number(p.eet.slice(0, 2)) * 60 + Number(p.eet.slice(2));
         var eta = addMinutes(p.eobt, minutes);
         if (eta) {
-          var etaKst = toKst(eta.time.replace(":", ""));
           arrText += ", 도착 예정 " + esc(eta.time) + " UTC";
-          if (etaKst) arrText += " (" + esc(etaKst.time) + " KST" + (etaKst.nextDay ? ", 다음 날" : "") + ")";
+          var arrLocal = localOf(p.ades, eta.time.replace(":", ""));
+          if (arrLocal) {
+            arrText += " (" + esc(arrLocal.time) + " " + esc(arrLocal.name) + esc(dayNote(eta.dayShift + arrLocal.shift)) + ")";
+          }
         }
       }
       if (p.altn) {
@@ -420,7 +536,7 @@
     row("7 편명", p.callsign, p.callsign ? "항공기 식별부호" : "");
     row("8 비행규칙", (p.rules || "") + (p.flightType || ""), rulesText);
     row("9 기종/항적", p.type, p.type ? "기종과 항적 난기류 등급" : "");
-    row("10 장비", p.equipment, p.equipment ? "탑재 장비와 감시 능력 코드" : "");
+    row("10 장비", p.equipment, p.equipment ? "아래 탑재 장비 표를 보세요" : "");
     row("13 출발", (p.adep || "") + (p.eobt || ""), depText);
     row("15 항로", p.route, p.route ? "아래 구간 표를 보세요" : "");
     row("16 도착", (p.ades || "") + (p.eet || "") + (p.altn ? " " + p.altn : ""), arrText);
@@ -437,6 +553,22 @@
       return '<tr><td class="mono">' + esc(from) + " → " + esc(to) + "</td><td>" + esc(decodeSpeed(s.speed) || "-") + "</td><td>" + esc(decodeLevel(s.level) || "-") + '</td><td class="mono">' + esc(path) + "</td></tr>";
     });
     $("routeTable").querySelector("tbody").innerHTML = segRows.join("") || '<tr><td colspan="4" class="muted">항로를 나눌 수 없습니다.</td></tr>';
+
+    var eq = splitEquipment(p.equipment);
+    var eqRows = [];
+    eq.a.forEach(function (c) {
+      eqRows.push('<tr><td class="k">10a</td><td class="mono">' + esc(c) + "</td><td>" + esc(EQ10A[c] || "알 수 없는 코드") + "</td></tr>");
+    });
+    eq.b.forEach(function (c) {
+      eqRows.push('<tr><td class="k">10b</td><td class="mono">' + esc(c) + "</td><td>" + esc(EQ10B[c] || "알 수 없는 코드") + "</td></tr>");
+    });
+    $("eqTable").querySelector("tbody").innerHTML = eqRows.join("") || '<tr><td colspan="3" class="muted">장비 코드가 없습니다.</td></tr>';
+
+    var i18Rows = parseItem18(p.other).map(function (g) {
+      var val = g.key === "DOF" ? decodeDof(g.value) : g.value;
+      return '<tr><td class="k">' + esc(g.key || "기타") + '</td><td class="mono">' + esc(val) + "</td><td>" + esc(ITEM18[g.key] || "") + "</td></tr>";
+    });
+    $("item18Table").querySelector("tbody").innerHTML = i18Rows.join("") || '<tr><td colspan="3" class="muted">없습니다.</td></tr>';
 
     var title = p.callsign || (p.adep && p.ades ? p.adep + "-" + p.ades : "이름 없음");
     $("resultBadge").textContent = title;
