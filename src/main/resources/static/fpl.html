@@ -277,14 +277,6 @@
     S: "정기", N: "비정기", G: "일반항공", M: "군용", X: "기타"
   };
 
-  var AIRPORT_POS = {
-    RKSI: [37.4692, 126.4505], RKSS: [37.5583, 126.7906], RKPC: [33.5113, 126.4930], RKPK: [35.1795, 128.9382],
-    RJCC: [42.7752, 141.6923], RJAA: [35.7720, 140.3929], RJTT: [35.5533, 139.7811], RJBB: [34.4347, 135.2440], RJFF: [33.5859, 130.4506],
-    VHHH: [22.3080, 113.9185], ZGSZ: [22.6393, 113.8107], ZSPD: [31.1443, 121.8083], RPLL: [14.5086, 121.0198],
-    WSSS: [1.3502, 103.9944], VTBS: [13.6900, 100.7501], KLAX: [33.9425, -118.4081], KSFO: [37.6188, -122.3754],
-    KJFK: [40.6398, -73.7789], PHNL: [21.3187, -157.9224], YMML: [-37.6733, 144.8433]
-  };
-
   var TZ = {
     RKSI: { o: 9, n: "KST" }, RKSS: { o: 9, n: "KST" }, RKPC: { o: 9, n: "KST" }, RKPK: { o: 9, n: "KST" },
     RJCC: { o: 9, n: "JST" }, RJAA: { o: 9, n: "JST" }, RJTT: { o: 9, n: "JST" }, RJBB: { o: 9, n: "JST" }, RJFF: { o: 9, n: "JST" },
@@ -632,16 +624,7 @@
     if (parts.length && /^[NKM]\d{2,4}[FSAVM]\d{3,4}$/.test(parts[0])) prefix = parts.shift();
     var fpl = [prefix, p.adep, parts.join(" "), p.ades].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
     if (!fpl) return null;
-    var enc = encodeURIComponent(fpl);
-    var a = AIRPORT_POS[p.adep];
-    var b = AIRPORT_POS[p.ades];
-    var ll = null;
-    if (a && b) ll = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    else if (a) ll = a;
-    else if (b) ll = b;
-    var base = "https://skyvector.com/?chart=301&zoom=5&fpl=" + enc;
-    if (ll) base = "https://skyvector.com/?ll=" + ll[0].toFixed(3) + "," + ll[1].toFixed(3) + "&chart=301&zoom=5&fpl=" + enc;
-    return base;
+    return "https://skyvector.com/?chart=301&fpl=" + encodeURIComponent(fpl);
   }
 
   function render(raw) {
