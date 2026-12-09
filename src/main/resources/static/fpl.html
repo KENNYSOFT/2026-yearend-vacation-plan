@@ -178,12 +178,9 @@
   </section>
 
   <section class="card">
-    <h2>보관된 원문 <span class="badge good">PTA531, 2026-12-09</span></h2>
-    <p class="small muted">유비카이스 i-ARO에서 받은 값 그대로입니다. 2026-12-09 편이고, 2026-12-11 편 계획서는 그날 출발 4시간 전쯤 제출됩니다. 같은 편명이라 항로와 고도는 이 값으로 미리 볼 수 있습니다.</p>
-    <pre class="rawtext" id="archivedRaw"></pre>
-    <div class="actions row-actions">
-      <button class="btn" id="loadArchived" type="button">이 원문 해석</button>
-    </div>
+    <h2>보관된 원문</h2>
+    <p class="small muted">유비카이스 i-ARO에서 받은 비행계획서입니다. 원문은 2026-01-01 이후 것만 남아 있어 그 뒤에 탄 편만 있습니다. 항목을 누르면 해석합니다.</p>
+    <div class="items" id="savedList"></div>
   </section>
 
   <section class="card">
@@ -199,19 +196,70 @@
 
   var STORE_KEY = "fpl-archive-v1";
 
-  var ARCHIVED = [
-    "CVA5567",
-    "FF RKRRZQZX RKSIZPZX",
-    "082114 RKSSPTAO",
-    " (FPL-PTA531-IS",
-    " -A332/H-SDE1E2E3FGHIJ3J4J5M1P2RWYZ/LB1D1",
-    " -RKSI0105",
-    " -N0475F350 DCT EGOBA Y697 TORUS/N0474F370 Y697 LANAT Y51 SAMON Y14",
-    "  GOLDO Y19 MRE Y13 SIRAO Y139 NAVER DCT",
-    " -RJCC0202 RJAA",
-    " -PBN/A1B1C1D1L1O1S2 DAT/1FANSP SUR/RSP180 DOF/261209 REG/HL8709",
-    "  EET/RJJJ0037 SEL/ACBR CODE/71C709 RMK/TCAS II EQUIPPED)"
-  ].join("\n");
+  /* FPL_ARCHIVE_START */
+  var FPL_ARCHIVE =   [
+    {
+      "date": "2026-12-09",
+      "flight": "WE531",
+      "fpId": "PTA531",
+      "from": "ICN",
+      "to": "CTS",
+      "stand": "26",
+      "ams": 94064594,
+      "raw": "CVA5567\r\nFF RKRRZQZX RKSIZPZX\r\n082114 RKSSPTAO\r\n (FPL-PTA531-IS\r\n -A332/H-SDE1E2E3FGHIJ3J4J5M1P2RWYZ/LB1D1\r\n -RKSI0105\r\n -N0475F350 DCT EGOBA Y697 TORUS/N0474F370 Y697 LANAT Y51 SAMON Y14\r\n  GOLDO Y19 MRE Y13 SIRAO Y139 NAVER DCT\r\n -RJCC0202 RJAA\r\n -PBN/A1B1C1D1L1O1S2 DAT/1FANSP SUR/RSP180 DOF/261209 REG/HL8709\r\n  EET/RJJJ0037 SEL/ACBR CODE/71C709 RMK/TCAS II EQUIPPED)"
+    },
+    {
+      "date": "2026-07-18",
+      "flight": "TW156",
+      "fpId": "TWB156",
+      "from": "CGK",
+      "to": "ICN",
+      "stand": "",
+      "ams": 91696858,
+      "raw": "CVA9622\r\nFF RKTUZPZX\r\n171134 WIIITWBX\r\n (FPL-TWB156-IS\r\n-A333/H-SDE2E3FGHIJ3J4J5M1P2RWYZ/LB1D1\r\n-WIII1450\r\n-N0475F370 DCT AMBOY P648 OKADA/N0478F350 P648 VJN M646\r\n TOKON/N0475F370 DCT LUBAN B591 SANRO M646 POTIB Q11 TACLE B591 SANAS\r\n M750 MOLKA M750 MAMOD Y759 IGMON Z401 POTET Y579 RUGMA Z85 BILUM DCT\r\n MELES DCT GUKDO DCT\r\n-RKSI0653 RKTU\r\n-PBN/A1B1C1D1L1O1S2 DAT/1FANSP CPDLCX SUR/RSP180 260B CANMANDATE\r\n DOF/260717 REG/HL8500 EET/WBFC0126 RPHI0224 RCAA0412 RJJJ0507\r\n RKRR0558 SEL/CKEL CODE/71C500 OPR/TWB RMK/OVRFLT PERMITS MALAYSIA\r\n CAAM AT 0555 02 26)"
+    },
+    {
+      "date": "2026-07-10",
+      "flight": "TW155",
+      "fpId": "TWB155",
+      "from": "ICN",
+      "to": "CGK",
+      "stand": "21",
+      "ams": 91579014,
+      "raw": "CVA1507\r\nFF RKRRZQZX RKSIZPZX\r\n100200 RKSSTWBX\r\n (FPL-TWB155-IS\r\n-A333/H-SDE2E3FGHIJ3J4J5M1P2RWYZ/LB1D1\r\n-RKSI0610\r\n-N0484F340 DCT BOPTA Z51 BEDES Y711 PONIK/N0482F360 Y711 MUGUS\r\n Y742 SALMI Q11 DRAKE A1 APU W4 TNN Q14 POTIB/N0487F340 M646\r\n MIA/N0482F360 M646 VJN P648 AMBOY DCT\r\n-WIII0637 WSSS\r\n-PBN/A1B1C1D1L1O1S2 DAT/1FANSP CPDLCX SUR/RSP180 260B CANMANDATE\r\n DOF/260710 REG/HL8501\r\n EET/RJJJ0110 RCAA0125 RPHI0228 WBFC0415 WIIF0512\r\n SEL/CKFJ CODE/71C501 RMK/OVRFLT PERMITS MALAYSIA CAAM AT 0555 02\r\n 26 AVOID TYPHOON\r\n-E/0945 R/VE S/M J/LF D/8 470 C GREY A/WHITE RED)"
+    },
+    {
+      "date": "2026-03-15",
+      "flight": "XU9901",
+      "fpId": "XUM9901",
+      "from": "GMP",
+      "to": "HIN",
+      "stand": "228",
+      "ams": 89710265,
+      "raw": "CVA2293\r\nFF RKRRZQZX RKSSZPZX RKPSZPZX RKSSZTZX\r\n142153 RKSSZPZX\r\n (FPL-XUM9901-IN\r\n-AT76/M-SDFGHIRY/LB1\r\n-RKSS2330\r\n-N0210A130 DCT OSPOT Y782 TGU Z83 MASTA DCT\r\n-RKPS0107 RKPK\r\n-PBN/B1C1D1L1\r\nDOF/260314\r\nREG/HL5264\r\nOPR/SUMAIR\r\n RMK/NOTAM AND WEATHER CHECKED BY PILOT\r\n OP:08 PAX FLT\r\n\r\n-E/0430 P/TBN R/E S/M J/L\r\n A/WHITE AND PURPLE\r\n N/01095531354\r\n C/TBN)"
+    },
+    {
+      "date": "2026-03-10",
+      "flight": "SQ600",
+      "fpId": "SIA600",
+      "from": "SIN",
+      "to": "ICN",
+      "stand": "",
+      "ams": 89628004,
+      "raw": "CVA4083\r\nFF RKRRZQZX RKSIZPZX RKSIZTZX RKSSZTZX\r\n092136 WSSSZPZX\r\n (FPL-SIA600-IS\r\n-B78X/H-SDE1E2E3GHIJ3J5M1P2RWXYZ/LB1D1\r\n-WSSS0030\r\n-M085F360 TOMAN L625 GUTUP/N0499F360 L625 AKMON/M085F360 L625\r\n ABVAR/M085F370 M646 POTIB/N0498F370 Q14 TNN W4 ANLOT B1 APU DCT\r\n DRAKE Q11 WP900 L4 LIPLO Y741 ATOTI/N0499F370 Y722 OLMEN OLMEN2E\r\n-RKSI0529 RKSS\r\n-PBN/A1B1C1D1L1O1S2 NAV/RNP2 DAT/1FANS SUR/RSP180 DOF/260310\r\n REG/9VSDC EET/WMFC0001 WSJC0006 WIIF0008 WSJC0048 VVHM0117\r\n RPHI0200 RCAA0309 RJJJ0402 RKRR0417 SEL/JSQR CODE/76CC83 OPR/SIA\r\n PER/D RMK/ACASII EQUIPPED TCAS)"
+    },
+    {
+      "date": "2026-03-01",
+      "flight": "SQ607",
+      "fpId": "SIA607",
+      "from": "ICN",
+      "to": "SIN",
+      "stand": "43",
+      "ams": 89484927,
+      "raw": "CVA2145\r\nFF RKRRZQZX RKSIZPZX RKSIZTZX\r\n282019 EDDFSIAX\r\n (FPL-SIA607-IS\r\n-B78X/H-SDE1E2E3GHIJ3J5M1P2RWXYZ/LB1D1\r\n-RKSI2350\r\n-N0495F320 BOPTA3C BOPTA Z51 BEDES Y711 MANGI/N0495F340 Y711\r\n DOMKO/N0496F360 Y711 MUGUS Y742 SALMI/N0501F360 Q11 TACLE Q12\r\n KABAM/M085F360 N892 MIGUG/N0504F360 N892 MELAS DCT MABAL\r\n-WSSS0538 WMKK\r\n-PBN/A1B1C1D1L1O1S2 NAV/RNP2 DAT/1FANS SUR/RSP180 DOF/260228\r\n REG/9VSCZ EET/RJJJ0102 RCAA0117 RPHI0222 ZJSA0322 VVHM0329\r\n WSJC0433 WMFC0513 WSJC0528 WIIF0529 WSJC0534 SEL/JSLQ CODE/76CC7A\r\n OPR/SIA PER/D RMK/ACASII EQUIPPED TCAS)"
+    }
+  ];
+  /* FPL_ARCHIVE_END */
 
   var AIRPORTS = {
     RKSI: "인천", RKSS: "김포", RKPC: "제주", RKPK: "김해",
@@ -798,12 +846,33 @@
     }
   });
 
-  renderArchive();
+  function renderSaved() {
+    var list = FPL_ARCHIVE || [];
+    var box = $("savedList");
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">보관된 원문이 없습니다.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (it, i) {
+      var stand = it.stand ? "게이트 " + it.stand : "게이트 없음";
+      var meta = it.date + " / " + it.fpId + " / " + it.from + " → " + it.to + " / " + stand + " / " + it.raw.length + "자";
+      return '<div class="item"><div class="grow"><div class="name">' + esc(it.flight) + ' <span class="badge">' + esc(it.fpId) + "</span></div>" +
+        '<div class="meta">' + esc(meta) + "</div></div>" +
+        '<button class="btn" type="button" data-saved="' + i + '">해석</button></div>';
+    }).join("");
+  }
 
-  $("archivedRaw").textContent = ARCHIVED;
-  $("loadArchived").addEventListener("click", function () {
-    $("raw").value = ARCHIVED;
-    render(ARCHIVED);
+  renderArchive();
+  renderSaved();
+
+  $("savedList").addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t.dataset.saved == null) return;
+    var it = (FPL_ARCHIVE || [])[Number(t.dataset.saved)];
+    if (!it) return;
+    $("raw").value = it.raw;
+    render(it.raw);
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 })();
