@@ -66,6 +66,8 @@
   .btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.3; text-decoration: none; white-space: nowrap; cursor: pointer; font-family: inherit; }
   .btn:hover { border-color: var(--accent); }
   .btn[hidden] { display: none; }
+  .jump { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--border); }
+  .jump:hover { color: var(--accent); border-color: var(--accent); }
   .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
   .btn.danger:hover { border-color: var(--bad); color: var(--bad); }
   main { padding-top: 16px; padding-bottom: 56px; }
@@ -135,7 +137,7 @@
   <section class="card" id="resultCard" hidden>
     <h2>해석 <span class="badge" id="resultBadge"></span></h2>
     <div id="aftnBlock" hidden>
-      <h3>AFTN 머리말</h3>
+      <h3 id="s-aftn">AFTN 머리말</h3>
       <div class="scroll">
         <table id="aftnTable">
           <thead><tr><th>항목</th><th>원문</th><th>해석</th></tr></thead>
@@ -143,7 +145,7 @@
         </table>
       </div>
     </div>
-    <h3>FPL 본문</h3>
+    <h3 id="s-body">FPL 본문</h3>
     <div class="scroll">
       <table id="fieldTable">
         <thead><tr><th>항목</th><th>원문</th><th>해석</th></tr></thead>
@@ -151,7 +153,7 @@
       </table>
     </div>
     <p class="small muted" style="margin-top:8px">번호가 건너뛰는 자리는 ATS 전문의 필드 타입 번호입니다. 1, 2, 4, 6, 11, 12는 쓰지 않고, 5는 조난 설명(ALR, RCF), 14는 추정 자료(CPL, EST), 17은 도착 공항과 시각(ARR)에 씁니다.</p>
-    <h3>10 탑재 장비</h3>
+    <h3 id="s-10">10 탑재 장비</h3>
     <p class="small muted">10a는 통신과 항법, 접근 장비이고 10b는 감시 장비입니다. 같은 글자라도 두 칸에서 뜻이 다릅니다.</p>
     <div class="scroll">
       <table id="eqTable">
@@ -161,7 +163,7 @@
     </div>
 
     <div class="hrow">
-      <h3>15 항로 구간</h3>
+      <h3 id="s-15">15 항로 구간</h3>
       <a class="btn" id="skyBtn" href="#" target="_blank" rel="noopener" hidden>SkyVector에서 열기</a>
     </div>
     <div class="scroll">
@@ -171,7 +173,7 @@
       </table>
     </div>
     <div id="wpBlock" hidden>
-      <h3>웨이포인트 거리</h3>
+      <h3 id="s-wp">웨이포인트 거리</h3>
       <div class="scroll">
         <table id="wpTable">
           <thead><tr><th>지점</th><th>좌표</th><th>구간 거리</th><th>누적</th></tr></thead>
@@ -181,12 +183,45 @@
       <p class="small muted" id="wpTotal" style="margin-top:8px"></p>
     </div>
 
-    <h3>18 기타 항목</h3>
+    <h3 id="s-18">18 기타 항목</h3>
     <div class="scroll">
       <table id="item18Table">
         <thead><tr><th>항목</th><th>값</th><th>뜻</th></tr></thead>
         <tbody></tbody>
       </table>
+    </div>
+
+    <div id="s-pbn" hidden>
+      <h3>18 PBN</h3>
+      <p class="small muted">성능기반항법 승인 코드입니다.</p>
+      <div class="scroll">
+        <table id="pbnTable">
+          <thead><tr><th>코드</th><th>뜻</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="s-eet" hidden>
+      <h3>18 EET</h3>
+      <p class="small muted">비행정보구역 경계를 지나는 시각입니다. 출발 시각에 경과 시간을 더했습니다.</p>
+      <div class="scroll">
+        <table id="eetTable">
+          <thead><tr><th>구역</th><th>경과</th><th>통과 예정 (UTC)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="s-19" hidden>
+      <h3>19 보충</h3>
+      <p class="small muted">연료와 탑승 인원, 구조 장비처럼 비상 때 쓰는 정보입니다.</p>
+      <div class="scroll">
+        <table id="supplTable">
+          <thead><tr><th>항목</th><th>값</th><th>뜻</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -797,6 +832,32 @@
     DEP: "출발지", DEST: "도착지"
   };
 
+  var PBN_CODES = {
+    A1: "RNAV 10 (RNP 10)",
+    B1: "RNAV 5, 모든 센서", B2: "RNAV 5, GNSS", B3: "RNAV 5, DME/DME", B4: "RNAV 5, VOR/DME", B5: "RNAV 5, INS/IRS",
+    C1: "RNAV 2, 모든 센서", C2: "RNAV 2, GNSS", C3: "RNAV 2, DME/DME", C4: "RNAV 2, DME/DME/IRU",
+    D1: "RNAV 1, 모든 센서", D2: "RNAV 1, GNSS", D3: "RNAV 1, DME/DME", D4: "RNAV 1, DME/DME/IRU",
+    L1: "RNP 4",
+    O1: "RNP 1, 모든 센서", O2: "RNP 1, GNSS", O3: "RNP 1, DME/DME", O4: "RNP 1, DME/DME/IRU",
+    S1: "RNP APCH", S2: "RNP APCH, Baro-VNAV",
+    T1: "RNP AR APCH, RF", T2: "RNP AR APCH, RF 없음"
+  };
+
+  var FIR_NAMES = {
+    RKRR: "인천", RJJJ: "후쿠오카", RCAA: "타이베이", VHHK: "홍콩", ZJSA: "싼야",
+    VVHM: "호치민", WSJC: "싱가포르", WMFC: "쿠알라룸푸르", WIIF: "자카르타",
+    RPHI: "마닐라", YMMM: "멜버른", ZSSS: "상하이", ZBPE: "베이징", RKSI: "인천",
+    PAZN: "북태평양", KZAK: "오클랜드 해양", RJCC: "삿포로"
+  };
+
+  var SUPPL = {
+    E: "연료(비행 가능 시간)", P: "탑승 인원", R: "무선 장비", S: "생존 장비",
+    J: "구명조끼", D: "구명정", A: "항공기 색상", C: "기장", N: "비고"
+  };
+  var RADIO = { U: "UHF", V: "VHF", E: "ELT" };
+  var SURVIVAL = { P: "극지", D: "사막", M: "해상", J: "정글" };
+  var JACKETS = { L: "조명", F: "형광", U: "UHF", V: "VHF" };
+
   var AFTN_PRIORITY = {
     SS: "조난 전문",
     DD: "긴급 전문",
@@ -1144,14 +1205,90 @@
     block.hidden = false;
   }
 
+  function parseItem19(text) {
+    var toks = String(text || "").split(/\s+/).filter(Boolean);
+    var out = [];
+    var cur = null;
+    for (var i = 0; i < toks.length; i++) {
+      var m = /^([A-Z])\/(.*)$/.exec(toks[i]);
+      if (m) {
+        cur = { key: m[1], value: m[2] };
+        out.push(cur);
+      } else if (cur) {
+        cur.value += (cur.value ? " " : "") + toks[i];
+      }
+    }
+    return out;
+  }
+
+  function decodeItem19(key, value) {
+    var v = String(value || "").toUpperCase();
+    if (key === "E") return /^\d{4}$/.test(v) ? decodeEet(v) + " 비행할 수 있는 연료" : "";
+    if (key === "P") {
+      if (v === "TBN") return "미정";
+      return /^\d+$/.test(v) ? v + "명" : "";
+    }
+    if (key === "R") return v.split("").map(function (c) { return RADIO[c] || c; }).join(", ");
+    if (key === "S") return v.split("").map(function (c) { return SURVIVAL[c] || c; }).join(", ");
+    if (key === "J") return v.split("").map(function (c) { return JACKETS[c] || c; }).join(", ");
+    if (key === "D") {
+      var parts = v.split(/\s+/);
+      var text = parts[0] ? parts[0] + "척" : "";
+      if (parts[1]) text += (text ? ", " : "") + "정원 " + parts[1];
+      if (parts.length > 2) text += ", " + parts.slice(2).join(" ");
+      return text;
+    }
+    if (key === "A") return "기체 색 " + v;
+    if (key === "C") return "기장 " + value;
+    return "";
+  }
+
+  function renderPbn(value) {
+    var block = $("s-pbn");
+    var codes = String(value || "").toUpperCase().match(/[A-Z]\d/g) || [];
+    if (!codes.length) { block.hidden = true; return; }
+    $("pbnTable").querySelector("tbody").innerHTML = codes.map(function (c) {
+      return '<tr><td class="mono">' + esc(c) + "</td><td>" + esc(PBN_CODES[c] || "알 수 없는 코드") + "</td></tr>";
+    }).join("");
+    block.hidden = false;
+  }
+
+  function renderEet(value, eobt) {
+    var block = $("s-eet");
+    var tokens = String(value || "").toUpperCase().match(/[A-Z]{4}\d{4}/g) || [];
+    if (!tokens.length) { block.hidden = true; return; }
+    $("eetTable").querySelector("tbody").innerHTML = tokens.map(function (t) {
+      var fir = t.slice(0, 4);
+      var eet = t.slice(4);
+      var mins = Number(eet.slice(0, 2)) * 60 + Number(eet.slice(2));
+      var at = addMinutes(eobt, mins);
+      var name = FIR_NAMES[fir] ? " " + FIR_NAMES[fir] : "";
+      var label = esc(fir + name);
+      return '<tr><td class="mono">' + label + "</td><td>" + esc(decodeEet(eet)) + "</td><td>" + (at ? esc(at.time) : "-") + "</td></tr>";
+    }).join("");
+    block.hidden = false;
+  }
+
+  function renderSuppl(text) {
+    var block = $("s-19");
+    var groups = parseItem19(text);
+    if (!groups.length) { block.hidden = true; return; }
+    $("supplTable").querySelector("tbody").innerHTML = groups.map(function (g) {
+      var name = SUPPL[g.key] ? " " + SUPPL[g.key] : "";
+      return '<tr><td class="k">' + esc(g.key + name) + '</td><td class="mono">' + esc(g.value) + "</td><td>" + esc(decodeItem19(g.key, g.value)) + "</td></tr>";
+    }).join("");
+    block.hidden = false;
+  }
+
   function render(raw) {
     var p = parseFpl(raw);
     if (!p) return;
 
     var rows = [];
-    function row(key, rawValue, meaning) {
+    function row(key, rawValue, meaning, anchor) {
       if (!rawValue && !meaning) return;
-      rows.push('<tr><td class="k">' + esc(key) + '</td><td class="mono">' + esc(rawValue || "-") + "</td><td>" + meaning + "</td></tr>");
+      var label = anchor ? '<a class="jump" href="#' + anchor + '">' + esc(key) + "</a>" : esc(key);
+      rows.push('<tr><td class="k">' + label + '</td><td class="mono">' + esc(rawValue || "-") + "</td><td>" + meaning + "</td></tr>");
     }
 
     var rulesText = "";
@@ -1197,12 +1334,12 @@
     row("7 편명", p.callsign, p.callsign ? "항공기 식별부호" : "");
     row("8 비행규칙", (p.rules || "") + (p.flightType || ""), rulesText);
     row("9 기종/항적", p.type, p.type ? "기종과 항적 난기류 등급" : "");
-    row("10 장비", p.equipment, p.equipment ? "아래 탑재 장비 표를 보세요" : "");
+    row("10 장비", p.equipment, p.equipment ? "아래 탑재 장비 표를 보세요" : "", "s-10");
     row("13 출발", (p.adep || "") + (p.eobt || ""), depText);
-    row("15 항로", p.route, p.route ? "아래 구간 표를 보세요" : "");
+    row("15 항로", p.route, p.route ? "아래 구간 표를 보세요" : "", "s-15");
     row("16 도착", (p.ades || "") + (p.eet || "") + (p.altn ? " " + p.altn : ""), arrText);
-    row("18 기타", p.other, p.other ? "PBN, DOF, REG, EET, SEL, CODE, RMK 같은 부가 정보" : "");
-    row("19 보충", p.suppl, p.suppl ? "연료(E), 탑승인원(P), 구조장비(R), 감시장비(S) 등" : "");
+    row("18 기타", p.other, p.other ? "PBN, DOF, REG, EET, SEL, CODE, RMK 같은 부가 정보" : "", "s-18");
+    row("19 보충", p.suppl, p.suppl ? "연료(E), 탑승인원(P), 구조장비(R), 감시장비(S) 등" : "", "s-19");
 
     var dofMatch = /(?:^|\s)DOF\/(\d{6})/.exec(p.other || "");
     var dofValue = dofMatch ? dofMatch[1] : "";
@@ -1254,11 +1391,21 @@
     });
     $("eqTable").querySelector("tbody").innerHTML = eqRows.join("") || '<tr><td colspan="3" class="muted">장비 코드가 없습니다.</td></tr>';
 
-    var i18Rows = parseItem18(p.other).map(function (g) {
+    var i18 = parseItem18(p.other);
+    var i18Rows = i18.map(function (g) {
       var val = g.key === "DOF" ? decodeDof(g.value) : g.value;
-      return '<tr><td class="k">' + esc(g.key || "기타") + '</td><td class="mono">' + esc(val) + "</td><td>" + esc(ITEM18[g.key] || "") + "</td></tr>";
+      var key = esc(g.key || "기타");
+      if (g.key === "PBN") key = '<a class="jump" href="#s-pbn">PBN</a>';
+      else if (g.key === "EET") key = '<a class="jump" href="#s-eet">EET</a>';
+      return '<tr><td class="k">' + key + '</td><td class="mono">' + esc(val) + "</td><td>" + esc(ITEM18[g.key] || "") + "</td></tr>";
     });
     $("item18Table").querySelector("tbody").innerHTML = i18Rows.join("") || '<tr><td colspan="3" class="muted">없습니다.</td></tr>';
+
+    var pbnGroup = i18.filter(function (g) { return g.key === "PBN"; })[0];
+    var eetGroup = i18.filter(function (g) { return g.key === "EET"; })[0];
+    renderPbn(pbnGroup ? pbnGroup.value : "");
+    renderEet(eetGroup ? eetGroup.value : "", p.eobt);
+    renderSuppl(p.suppl);
 
     var title = p.callsign || (p.adep && p.ades ? p.adep + "-" + p.ades : "이름 없음");
     $("resultBadge").textContent = title;
