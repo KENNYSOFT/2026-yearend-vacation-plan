@@ -65,6 +65,7 @@
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.3; text-decoration: none; white-space: nowrap; cursor: pointer; font-family: inherit; }
   .btn:hover { border-color: var(--accent); }
+  .btn[hidden] { display: none; }
   .btn.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
   .btn.danger:hover { border-color: var(--bad); color: var(--bad); }
   main { padding-top: 16px; padding-bottom: 56px; }
@@ -99,6 +100,8 @@
   .item .name { font-weight: 600; }
   .item .meta { font-size: 12px; color: var(--muted); }
   .empty { padding: 14px; border: 1px dashed var(--border); border-radius: 10px; color: var(--muted); font-size: 13px; text-align: center; }
+  .hrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 20px 0 8px; }
+  .hrow h3 { margin: 0; }
   pre.rawtext { margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text); font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
 </style>
 </head>
@@ -157,15 +160,15 @@
       </table>
     </div>
 
-    <h3>15 항로 구간</h3>
+    <div class="hrow">
+      <h3>15 항로 구간</h3>
+      <a class="btn" id="skyBtn" href="#" target="_blank" rel="noopener" hidden>SkyVector에서 열기</a>
+    </div>
     <div class="scroll">
       <table id="routeTable">
         <thead><tr><th>구간</th><th>순항속도</th><th>고도</th><th>항로</th></tr></thead>
         <tbody></tbody>
       </table>
-    </div>
-    <div class="actions row-actions" id="skyRow" hidden>
-      <a class="btn" id="skyBtn" href="#" target="_blank" rel="noopener">SkyVector에서 항로 열기</a>
     </div>
 
     <h3>18 기타 항목</h3>
@@ -724,13 +727,8 @@
     $("routeTable").querySelector("tbody").innerHTML = segRows.join("") || '<tr><td colspan="4" class="muted">항로를 나눌 수 없습니다.</td></tr>';
 
     var sky = skyvectorUrl(p);
-    if (sky) {
-      $("skyBtn").href = sky;
-      $("skyBtn").textContent = (p.adep && p.ades) ? "SkyVector에서 " + p.adep + " → " + p.ades + " 항로 열기" : "SkyVector에서 항로 열기";
-      $("skyRow").hidden = false;
-    } else {
-      $("skyRow").hidden = true;
-    }
+    $("skyBtn").href = sky || "#";
+    $("skyBtn").hidden = !sky;
 
     var eq = splitEquipment(p.equipment);
     var eqRows = [];
