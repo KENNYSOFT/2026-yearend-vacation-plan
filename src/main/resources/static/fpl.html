@@ -170,6 +170,16 @@
         <tbody></tbody>
       </table>
     </div>
+    <div id="wpBlock" hidden>
+      <h3>웨이포인트 거리</h3>
+      <div class="scroll">
+        <table id="wpTable">
+          <thead><tr><th>지점</th><th>좌표</th><th>구간 거리</th><th>누적</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small muted" id="wpTotal" style="margin-top:8px"></p>
+    </div>
 
     <h3>18 기타 항목</h3>
     <div class="scroll">
@@ -198,6 +208,7 @@
   "use strict";
 
   var STORE_KEY = "fpl-archive-v1";
+  var currentPoints = null;
 
   /* FPL_ARCHIVE_START */
   var FPL_ARCHIVE =   [
@@ -209,7 +220,69 @@
       "to": "CTS",
       "stand": "26",
       "ams": 94064594,
-      "raw": "CVA5567\r\nFF RKRRZQZX RKSIZPZX\r\n082114 RKSSPTAO\r\n (FPL-PTA531-IS\r\n -A332/H-SDE1E2E3FGHIJ3J4J5M1P2RWYZ/LB1D1\r\n -RKSI0105\r\n -N0475F350 DCT EGOBA Y697 TORUS/N0474F370 Y697 LANAT Y51 SAMON Y14\r\n  GOLDO Y19 MRE Y13 SIRAO Y139 NAVER DCT\r\n -RJCC0202 RJAA\r\n -PBN/A1B1C1D1L1O1S2 DAT/1FANSP SUR/RSP180 DOF/261209 REG/HL8709\r\n  EET/RJJJ0037 SEL/ACBR CODE/71C709 RMK/TCAS II EQUIPPED)"
+      "raw": "CVA5567\r\nFF RKRRZQZX RKSIZPZX\r\n082114 RKSSPTAO\r\n (FPL-PTA531-IS\r\n -A332/H-SDE1E2E3FGHIJ3J4J5M1P2RWYZ/LB1D1\r\n -RKSI0105\r\n -N0475F350 DCT EGOBA Y697 TORUS/N0474F370 Y697 LANAT Y51 SAMON Y14\r\n  GOLDO Y19 MRE Y13 SIRAO Y139 NAVER DCT\r\n -RJCC0202 RJAA\r\n -PBN/A1B1C1D1L1O1S2 DAT/1FANSP SUR/RSP180 DOF/261209 REG/HL8709\r\n  EET/RJJJ0037 SEL/ACBR CODE/71C709 RMK/TCAS II EQUIPPED)",
+      "points": [
+        {
+          "id": "RKSI",
+          "lat": 37.4625,
+          "lon": 126.439166667,
+          "type": "APT"
+        },
+        {
+          "id": "EGOBA",
+          "lat": 37.48741667,
+          "lon": 127.37941667,
+          "type": "FIX"
+        },
+        {
+          "id": "TORUS",
+          "lat": 37.60694444,
+          "lon": 128.13527778,
+          "type": "FIX"
+        },
+        {
+          "id": "LANAT",
+          "lat": 36.37323611,
+          "lon": 131.42831667,
+          "type": "FIX"
+        },
+        {
+          "id": "SAMON",
+          "lat": 36.24289722,
+          "lon": 134.50331944,
+          "type": "FIX"
+        },
+        {
+          "id": "GOLDO",
+          "lat": 38.06579167,
+          "lon": 138.40985833,
+          "type": "FIX"
+        },
+        {
+          "id": "MRE",
+          "lat": 40.73879167,
+          "lon": 140.70533333,
+          "type": "VOR"
+        },
+        {
+          "id": "SIRAO",
+          "lat": 41.96610556,
+          "lon": 141.31566111,
+          "type": "FIX"
+        },
+        {
+          "id": "NAVER",
+          "lat": 42.12894167,
+          "lon": 141.52469722,
+          "type": "FIX"
+        },
+        {
+          "id": "RJCC",
+          "lat": 42.775277778,
+          "lon": 141.6925,
+          "type": "APT"
+        }
+      ]
     },
     {
       "date": "2026-07-18",
@@ -219,7 +292,123 @@
       "to": "ICN",
       "stand": "",
       "ams": 91696858,
-      "raw": "CVA9622\r\nFF RKTUZPZX\r\n171134 WIIITWBX\r\n (FPL-TWB156-IS\r\n-A333/H-SDE2E3FGHIJ3J4J5M1P2RWYZ/LB1D1\r\n-WIII1450\r\n-N0475F370 DCT AMBOY P648 OKADA/N0478F350 P648 VJN M646\r\n TOKON/N0475F370 DCT LUBAN B591 SANRO M646 POTIB Q11 TACLE B591 SANAS\r\n M750 MOLKA M750 MAMOD Y759 IGMON Z401 POTET Y579 RUGMA Z85 BILUM DCT\r\n MELES DCT GUKDO DCT\r\n-RKSI0653 RKTU\r\n-PBN/A1B1C1D1L1O1S2 DAT/1FANSP CPDLCX SUR/RSP180 260B CANMANDATE\r\n DOF/260717 REG/HL8500 EET/WBFC0126 RPHI0224 RCAA0412 RJJJ0507\r\n RKRR0558 SEL/CKEL CODE/71C500 OPR/TWB RMK/OVRFLT PERMITS MALAYSIA\r\n CAAM AT 0555 02 26)"
+      "raw": "CVA9622\r\nFF RKTUZPZX\r\n171134 WIIITWBX\r\n (FPL-TWB156-IS\r\n-A333/H-SDE2E3FGHIJ3J4J5M1P2RWYZ/LB1D1\r\n-WIII1450\r\n-N0475F370 DCT AMBOY P648 OKADA/N0478F350 P648 VJN M646\r\n TOKON/N0475F370 DCT LUBAN B591 SANRO M646 POTIB Q11 TACLE B591 SANAS\r\n M750 MOLKA M750 MAMOD Y759 IGMON Z401 POTET Y579 RUGMA Z85 BILUM DCT\r\n MELES DCT GUKDO DCT\r\n-RKSI0653 RKTU\r\n-PBN/A1B1C1D1L1O1S2 DAT/1FANSP CPDLCX SUR/RSP180 260B CANMANDATE\r\n DOF/260717 REG/HL8500 EET/WBFC0126 RPHI0224 RCAA0412 RJJJ0507\r\n RKRR0558 SEL/CKEL CODE/71C500 OPR/TWB RMK/OVRFLT PERMITS MALAYSIA\r\n CAAM AT 0555 02 26)",
+      "points": [
+        {
+          "id": "WIII",
+          "lat": -6.123611111,
+          "lon": 106.661111111,
+          "type": "APT"
+        },
+        {
+          "id": "AMBOY",
+          "lat": -4.13333333,
+          "lon": 108.16666667,
+          "type": "FIX"
+        },
+        {
+          "id": "OKADA",
+          "lat": 1.56666667,
+          "lon": 112.63333333,
+          "type": "FIX"
+        },
+        {
+          "id": "VJN",
+          "lat": 5.89925,
+          "lon": 116.03397222,
+          "type": "VOR"
+        },
+        {
+          "id": "TOKON",
+          "lat": 11.70052778,
+          "lon": 119.67469444,
+          "type": "FIX"
+        },
+        {
+          "id": "LUBAN",
+          "lat": 13.85413889,
+          "lon": 120.10708333,
+          "type": "FIX"
+        },
+        {
+          "id": "SANRO",
+          "lat": 16.72833333,
+          "lon": 120.35805556,
+          "type": "FIX"
+        },
+        {
+          "id": "POTIB",
+          "lat": 21,
+          "lon": 120.75833333,
+          "type": "FIX"
+        },
+        {
+          "id": "TACLE",
+          "lat": 22.99305556,
+          "lon": 121.58833333,
+          "type": "FIX"
+        },
+        {
+          "id": "SANAS",
+          "lat": 24.89694444,
+          "lon": 121.69222222,
+          "type": "FIX"
+        },
+        {
+          "id": "MOLKA",
+          "lat": 26.65861111,
+          "lon": 124,
+          "type": "FIX"
+        },
+        {
+          "id": "MAMOD",
+          "lat": 26.97813889,
+          "lon": 124.42897778,
+          "type": "FIX"
+        },
+        {
+          "id": "IGMON",
+          "lat": 27.62212778,
+          "lon": 124.72051944,
+          "type": "FIX"
+        },
+        {
+          "id": "POTET",
+          "lat": 32.28002222,
+          "lon": 127.03966389,
+          "type": "FIX"
+        },
+        {
+          "id": "RUGMA",
+          "lat": 32.50332778,
+          "lon": 126.96466389,
+          "type": "FIX"
+        },
+        {
+          "id": "BILUM",
+          "lat": 33.77027778,
+          "lon": 127.0775,
+          "type": "FIX"
+        },
+        {
+          "id": "MELES",
+          "lat": 35.88083333,
+          "lon": 127.26166667,
+          "type": "FIX"
+        },
+        {
+          "id": "GUKDO",
+          "lat": 37.01970278,
+          "lon": 127.63968333,
+          "type": "FIX"
+        },
+        {
+          "id": "RKSI",
+          "lat": 37.4625,
+          "lon": 126.439166667,
+          "type": "APT"
+        }
+      ]
     },
     {
       "date": "2026-07-10",
@@ -229,7 +418,93 @@
       "to": "CGK",
       "stand": "21",
       "ams": 91579014,
-      "raw": "CVA1507\r\nFF RKRRZQZX RKSIZPZX\r\n100200 RKSSTWBX\r\n (FPL-TWB155-IS\r\n-A333/H-SDE2E3FGHIJ3J4J5M1P2RWYZ/LB1D1\r\n-RKSI0610\r\n-N0484F340 DCT BOPTA Z51 BEDES Y711 PONIK/N0482F360 Y711 MUGUS\r\n Y742 SALMI Q11 DRAKE A1 APU W4 TNN Q14 POTIB/N0487F340 M646\r\n MIA/N0482F360 M646 VJN P648 AMBOY DCT\r\n-WIII0637 WSSS\r\n-PBN/A1B1C1D1L1O1S2 DAT/1FANSP CPDLCX SUR/RSP180 260B CANMANDATE\r\n DOF/260710 REG/HL8501\r\n EET/RJJJ0110 RCAA0125 RPHI0228 WBFC0415 WIIF0512\r\n SEL/CKFJ CODE/71C501 RMK/OVRFLT PERMITS MALAYSIA CAAM AT 0555 02\r\n 26 AVOID TYPHOON\r\n-E/0945 R/VE S/M J/LF D/8 470 C GREY A/WHITE RED)"
+      "raw": "CVA1507\r\nFF RKRRZQZX RKSIZPZX\r\n100200 RKSSTWBX\r\n (FPL-TWB155-IS\r\n-A333/H-SDE2E3FGHIJ3J4J5M1P2RWYZ/LB1D1\r\n-RKSI0610\r\n-N0484F340 DCT BOPTA Z51 BEDES Y711 PONIK/N0482F360 Y711 MUGUS\r\n Y742 SALMI Q11 DRAKE A1 APU W4 TNN Q14 POTIB/N0487F340 M646\r\n MIA/N0482F360 M646 VJN P648 AMBOY DCT\r\n-WIII0637 WSSS\r\n-PBN/A1B1C1D1L1O1S2 DAT/1FANSP CPDLCX SUR/RSP180 260B CANMANDATE\r\n DOF/260710 REG/HL8501\r\n EET/RJJJ0110 RCAA0125 RPHI0228 WBFC0415 WIIF0512\r\n SEL/CKFJ CODE/71C501 RMK/OVRFLT PERMITS MALAYSIA CAAM AT 0555 02\r\n 26 AVOID TYPHOON\r\n-E/0945 R/VE S/M J/LF D/8 470 C GREY A/WHITE RED)",
+      "points": [
+        {
+          "id": "RKSI",
+          "lat": 37.4625,
+          "lon": 126.439166667,
+          "type": "APT"
+        },
+        {
+          "id": "BOPTA",
+          "lat": 36.73511111,
+          "lon": 126.61622222,
+          "type": "FIX"
+        },
+        {
+          "id": "BEDES",
+          "lat": 36.15138889,
+          "lon": 126.81222222,
+          "type": "FIX"
+        },
+        {
+          "id": "PONIK",
+          "lat": 32.00583333,
+          "lon": 125.78305556,
+          "type": "FIX"
+        },
+        {
+          "id": "MUGUS",
+          "lat": 30.00166667,
+          "lon": 124.95333333,
+          "type": "FIX"
+        },
+        {
+          "id": "SALMI",
+          "lat": 28.315,
+          "lon": 124,
+          "type": "FIX"
+        },
+        {
+          "id": "DRAKE",
+          "lat": 25.61555556,
+          "lon": 122.07805556,
+          "type": "FIX"
+        },
+        {
+          "id": "APU",
+          "lat": 25.17686111,
+          "lon": 121.52225,
+          "type": "VOR"
+        },
+        {
+          "id": "TNN",
+          "lat": 23.13530556,
+          "lon": 120.20619444,
+          "type": "VOR"
+        },
+        {
+          "id": "POTIB",
+          "lat": 21,
+          "lon": 120.75833333,
+          "type": "FIX"
+        },
+        {
+          "id": "MIA",
+          "lat": 14.50797222,
+          "lon": 121.02172222,
+          "type": "VOR"
+        },
+        {
+          "id": "VJN",
+          "lat": 5.89925,
+          "lon": 116.03397222,
+          "type": "VOR"
+        },
+        {
+          "id": "AMBOY",
+          "lat": -4.13333333,
+          "lon": 108.16666667,
+          "type": "FIX"
+        },
+        {
+          "id": "WIII",
+          "lat": -6.123611111,
+          "lon": 106.661111111,
+          "type": "APT"
+        }
+      ]
     },
     {
       "date": "2026-03-15",
@@ -239,7 +514,39 @@
       "to": "HIN",
       "stand": "228",
       "ams": 89710265,
-      "raw": "CVA2293\r\nFF RKRRZQZX RKSSZPZX RKPSZPZX RKSSZTZX\r\n142153 RKSSZPZX\r\n (FPL-XUM9901-IN\r\n-AT76/M-SDFGHIRY/LB1\r\n-RKSS2330\r\n-N0210A130 DCT OSPOT Y782 TGU Z83 MASTA DCT\r\n-RKPS0107 RKPK\r\n-PBN/B1C1D1L1\r\nDOF/260314\r\nREG/HL5264\r\nOPR/SUMAIR\r\n RMK/NOTAM AND WEATHER CHECKED BY PILOT\r\n OP:08 PAX FLT\r\n\r\n-E/0430 P/TBN R/E S/M J/L\r\n A/WHITE AND PURPLE\r\n N/01095531354\r\n C/TBN)"
+      "raw": "CVA2293\r\nFF RKRRZQZX RKSSZPZX RKPSZPZX RKSSZTZX\r\n142153 RKSSZPZX\r\n (FPL-XUM9901-IN\r\n-AT76/M-SDFGHIRY/LB1\r\n-RKSS2330\r\n-N0210A130 DCT OSPOT Y782 TGU Z83 MASTA DCT\r\n-RKPS0107 RKPK\r\n-PBN/B1C1D1L1\r\nDOF/260314\r\nREG/HL5264\r\nOPR/SUMAIR\r\n RMK/NOTAM AND WEATHER CHECKED BY PILOT\r\n OP:08 PAX FLT\r\n\r\n-E/0430 P/TBN R/E S/M J/L\r\n A/WHITE AND PURPLE\r\n N/01095531354\r\n C/TBN)",
+      "points": [
+        {
+          "id": "RKSS",
+          "lat": 37.556944444,
+          "lon": 126.7975,
+          "type": "APT"
+        },
+        {
+          "id": "OSPOT",
+          "lat": 36.83836111,
+          "lon": 127.34858333,
+          "type": "FIX"
+        },
+        {
+          "id": "TGU",
+          "lat": 35.80983333,
+          "lon": 128.59077778,
+          "type": "VOT"
+        },
+        {
+          "id": "MASTA",
+          "lat": 35.47972222,
+          "lon": 128.561,
+          "type": "FIX"
+        },
+        {
+          "id": "RKPS",
+          "lat": 35.088611111,
+          "lon": 128.070555556,
+          "type": "APT"
+        }
+      ]
     },
     {
       "date": "2026-03-10",
@@ -249,7 +556,93 @@
       "to": "ICN",
       "stand": "",
       "ams": 89628004,
-      "raw": "CVA4083\r\nFF RKRRZQZX RKSIZPZX RKSIZTZX RKSSZTZX\r\n092136 WSSSZPZX\r\n (FPL-SIA600-IS\r\n-B78X/H-SDE1E2E3GHIJ3J5M1P2RWXYZ/LB1D1\r\n-WSSS0030\r\n-M085F360 TOMAN L625 GUTUP/N0499F360 L625 AKMON/M085F360 L625\r\n ABVAR/M085F370 M646 POTIB/N0498F370 Q14 TNN W4 ANLOT B1 APU DCT\r\n DRAKE Q11 WP900 L4 LIPLO Y741 ATOTI/N0499F370 Y722 OLMEN OLMEN2E\r\n-RKSI0529 RKSS\r\n-PBN/A1B1C1D1L1O1S2 NAV/RNP2 DAT/1FANS SUR/RSP180 DOF/260310\r\n REG/9VSDC EET/WMFC0001 WSJC0006 WIIF0008 WSJC0048 VVHM0117\r\n RPHI0200 RCAA0309 RJJJ0402 RKRR0417 SEL/JSQR CODE/76CC83 OPR/SIA\r\n PER/D RMK/ACASII EQUIPPED TCAS)"
+      "raw": "CVA4083\r\nFF RKRRZQZX RKSIZPZX RKSIZTZX RKSSZTZX\r\n092136 WSSSZPZX\r\n (FPL-SIA600-IS\r\n-B78X/H-SDE1E2E3GHIJ3J5M1P2RWXYZ/LB1D1\r\n-WSSS0030\r\n-M085F360 TOMAN L625 GUTUP/N0499F360 L625 AKMON/M085F360 L625\r\n ABVAR/M085F370 M646 POTIB/N0498F370 Q14 TNN W4 ANLOT B1 APU DCT\r\n DRAKE Q11 WP900 L4 LIPLO Y741 ATOTI/N0499F370 Y722 OLMEN OLMEN2E\r\n-RKSI0529 RKSS\r\n-PBN/A1B1C1D1L1O1S2 NAV/RNP2 DAT/1FANS SUR/RSP180 DOF/260310\r\n REG/9VSDC EET/WMFC0001 WSJC0006 WIIF0008 WSJC0048 VVHM0117\r\n RPHI0200 RCAA0309 RJJJ0402 RKRR0417 SEL/JSQR CODE/76CC83 OPR/SIA\r\n PER/D RMK/ACASII EQUIPPED TCAS)",
+      "points": [
+        {
+          "id": "WSSS",
+          "lat": 1.359211111,
+          "lon": 103.989325,
+          "type": "APT"
+        },
+        {
+          "id": "TOMAN",
+          "lat": 1.36305556,
+          "lon": 105.78805556,
+          "type": "FIX"
+        },
+        {
+          "id": "GUTUP",
+          "lat": 4.98638889,
+          "lon": 107.93416667,
+          "type": "FIX"
+        },
+        {
+          "id": "AKMON",
+          "lat": 8.215,
+          "lon": 110.21833333,
+          "type": "FIX"
+        },
+        {
+          "id": "ABVAR",
+          "lat": 19.41411111,
+          "lon": 120.62847222,
+          "type": "FIX"
+        },
+        {
+          "id": "POTIB",
+          "lat": 21,
+          "lon": 120.75833333,
+          "type": "FIX"
+        },
+        {
+          "id": "TNN",
+          "lat": 22.949166667,
+          "lon": 120.211111111,
+          "type": "APT"
+        },
+        {
+          "id": "ANLOT",
+          "lat": 23.90722222,
+          "lon": 120.48694444,
+          "type": "FIX"
+        },
+        {
+          "id": "APU",
+          "lat": 25.17686111,
+          "lon": 121.52225,
+          "type": "VOR"
+        },
+        {
+          "id": "DRAKE",
+          "lat": 25.61555556,
+          "lon": 122.07805556,
+          "type": "FIX"
+        },
+        {
+          "id": "LIPLO",
+          "lat": 27.99138889,
+          "lon": 123.99944444,
+          "type": "FIX"
+        },
+        {
+          "id": "ATOTI",
+          "lat": 30.00358333,
+          "lon": 125.19820833,
+          "type": "FIX"
+        },
+        {
+          "id": "OLMEN",
+          "lat": 36.73705556,
+          "lon": 126.991,
+          "type": "FIX"
+        },
+        {
+          "id": "RKSI",
+          "lat": 37.4625,
+          "lon": 126.439166667,
+          "type": "APT"
+        }
+      ]
     },
     {
       "date": "2026-03-01",
@@ -259,7 +652,87 @@
       "to": "SIN",
       "stand": "43",
       "ams": 89484927,
-      "raw": "CVA2145\r\nFF RKRRZQZX RKSIZPZX RKSIZTZX\r\n282019 EDDFSIAX\r\n (FPL-SIA607-IS\r\n-B78X/H-SDE1E2E3GHIJ3J5M1P2RWXYZ/LB1D1\r\n-RKSI2350\r\n-N0495F320 BOPTA3C BOPTA Z51 BEDES Y711 MANGI/N0495F340 Y711\r\n DOMKO/N0496F360 Y711 MUGUS Y742 SALMI/N0501F360 Q11 TACLE Q12\r\n KABAM/M085F360 N892 MIGUG/N0504F360 N892 MELAS DCT MABAL\r\n-WSSS0538 WMKK\r\n-PBN/A1B1C1D1L1O1S2 NAV/RNP2 DAT/1FANS SUR/RSP180 DOF/260228\r\n REG/9VSCZ EET/RJJJ0102 RCAA0117 RPHI0222 ZJSA0322 VVHM0329\r\n WSJC0433 WMFC0513 WSJC0528 WIIF0529 WSJC0534 SEL/JSLQ CODE/76CC7A\r\n OPR/SIA PER/D RMK/ACASII EQUIPPED TCAS)"
+      "raw": "CVA2145\r\nFF RKRRZQZX RKSIZPZX RKSIZTZX\r\n282019 EDDFSIAX\r\n (FPL-SIA607-IS\r\n-B78X/H-SDE1E2E3GHIJ3J5M1P2RWXYZ/LB1D1\r\n-RKSI2350\r\n-N0495F320 BOPTA3C BOPTA Z51 BEDES Y711 MANGI/N0495F340 Y711\r\n DOMKO/N0496F360 Y711 MUGUS Y742 SALMI/N0501F360 Q11 TACLE Q12\r\n KABAM/M085F360 N892 MIGUG/N0504F360 N892 MELAS DCT MABAL\r\n-WSSS0538 WMKK\r\n-PBN/A1B1C1D1L1O1S2 NAV/RNP2 DAT/1FANS SUR/RSP180 DOF/260228\r\n REG/9VSCZ EET/RJJJ0102 RCAA0117 RPHI0222 ZJSA0322 VVHM0329\r\n WSJC0433 WMFC0513 WSJC0528 WIIF0529 WSJC0534 SEL/JSLQ CODE/76CC7A\r\n OPR/SIA PER/D RMK/ACASII EQUIPPED TCAS)",
+      "points": [
+        {
+          "id": "RKSI",
+          "lat": 37.4625,
+          "lon": 126.439166667,
+          "type": "APT"
+        },
+        {
+          "id": "BOPTA",
+          "lat": 36.73511111,
+          "lon": 126.61622222,
+          "type": "FIX"
+        },
+        {
+          "id": "BEDES",
+          "lat": 36.15138889,
+          "lon": 126.81222222,
+          "type": "FIX"
+        },
+        {
+          "id": "MANGI",
+          "lat": 35.50313889,
+          "lon": 126.74213889,
+          "type": "FIX"
+        },
+        {
+          "id": "DOMKO",
+          "lat": 32.48,
+          "lon": 125.98305556,
+          "type": "FIX"
+        },
+        {
+          "id": "MUGUS",
+          "lat": 30.00166667,
+          "lon": 124.95333333,
+          "type": "FIX"
+        },
+        {
+          "id": "SALMI",
+          "lat": 28.315,
+          "lon": 124,
+          "type": "FIX"
+        },
+        {
+          "id": "TACLE",
+          "lat": 22.99305556,
+          "lon": 121.58833333,
+          "type": "FIX"
+        },
+        {
+          "id": "KABAM",
+          "lat": 21,
+          "lon": 119.88,
+          "type": "FIX"
+        },
+        {
+          "id": "MIGUG",
+          "lat": 15.27333333,
+          "lon": 114,
+          "type": "FIX"
+        },
+        {
+          "id": "MELAS",
+          "lat": 7.08833333,
+          "lon": 108.15333333,
+          "type": "FIX"
+        },
+        {
+          "id": "MABAL",
+          "lat": 3.47388889,
+          "lon": 105.21,
+          "type": "FIX"
+        },
+        {
+          "id": "WSSS",
+          "lat": 1.359211111,
+          "lon": 103.989325,
+          "type": "APT"
+        }
+      ]
     }
   ];
   /* FPL_ARCHIVE_END */
@@ -630,6 +1103,47 @@
     return "https://skyvector.com/?chart=301&fpl=" + encodeURIComponent(fpl);
   }
 
+  function distanceNm(a, b) {
+    var R = 3440.065;
+    var toR = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * toR;
+    var dLon = (b.lon - a.lon) * toR;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function renderWaypoints(points) {
+    var block = $("wpBlock");
+    if (!block) return;
+    if (!points || points.length < 2) {
+      block.hidden = true;
+      return;
+    }
+    var rows = [];
+    var cum = 0;
+    for (var i = 0; i < points.length; i++) {
+      var pt = points[i];
+      var has = pt.lat != null && pt.lon != null;
+      var coord = has ? pt.lat.toFixed(4) + ", " + pt.lon.toFixed(4) : "-";
+      var leg = "-";
+      if (i > 0) {
+        var prev = points[i - 1];
+        if (has && prev.lat != null) {
+          var d = distanceNm(prev, pt);
+          cum += d;
+          leg = d.toFixed(0) + " nm";
+        } else {
+          leg = "좌표 없음";
+        }
+      }
+      rows.push('<tr><td class="mono">' + esc(pt.id) + '</td><td class="mono">' + esc(coord) + "</td><td>" + esc(leg) + "</td><td>" + (has ? cum.toFixed(0) + " nm" : "-") + "</td></tr>");
+    }
+    $("wpTable").querySelector("tbody").innerHTML = rows.join("");
+    $("wpTotal").textContent = "합계 " + cum.toFixed(1) + " nm, 좌표 사이 대권 거리를 더한 값입니다.";
+    block.hidden = false;
+  }
+
   function render(raw) {
     var p = parseFpl(raw);
     if (!p) return;
@@ -750,6 +1264,7 @@
     $("resultBadge").textContent = title;
     $("resultBadge").className = "badge good";
     $("resultCard").hidden = false;
+    renderWaypoints(currentPoints);
   }
 
   function loadArchive() {
@@ -789,6 +1304,7 @@
   }
 
   $("parseBtn").addEventListener("click", function () {
+    currentPoints = null;
     render($("raw").value);
   });
 
@@ -801,12 +1317,14 @@
     list.unshift({ title: title, savedAt: nowText(), raw: raw });
     saveArchive(list);
     renderArchive();
+    currentPoints = null;
     render(raw);
   });
 
   $("clearBtn").addEventListener("click", function () {
     $("raw").value = "";
     $("resultCard").hidden = true;
+    currentPoints = null;
   });
 
   $("archive").addEventListener("click", function (ev) {
@@ -816,6 +1334,7 @@
       var it = list[Number(t.dataset.load)];
       if (it) {
         $("raw").value = it.raw;
+        currentPoints = null;
         render(it.raw);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
@@ -853,6 +1372,7 @@
     var it = (FPL_ARCHIVE || [])[Number(t.dataset.saved)];
     if (!it) return;
     $("raw").value = it.raw;
+    currentPoints = it.points || null;
     render(it.raw);
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
