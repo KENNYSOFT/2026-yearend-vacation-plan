@@ -131,6 +131,16 @@
 
   <section class="card" id="resultCard" hidden>
     <h2>해석 <span class="badge" id="resultBadge"></span></h2>
+    <div id="aftnBlock" hidden>
+      <h3>AFTN 머리말</h3>
+      <div class="scroll">
+        <table id="aftnTable">
+          <thead><tr><th>항목</th><th>원문</th><th>해석</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <h3>FPL 본문</h3>
     <div class="scroll">
       <table id="fieldTable">
         <thead><tr><th>항목</th><th>원문</th><th>해석</th></tr></thead>
@@ -259,6 +269,76 @@
     DEP: "출발지", DEST: "도착지"
   };
 
+  var AFTN_PRIORITY = {
+    SS: "조난 전문",
+    DD: "긴급 전문",
+    FF: "비행안전 전문 (이동과 관제)",
+    GG: "기상, 운항 정규성, 항공정보 전문",
+    KK: "항공 행정 전문"
+  };
+
+  var AFTN_LOC = {
+    RKSI: "인천", RKSS: "김포", RKRR: "인천 비행정보구역",
+    RJCC: "신치토세", RJAA: "나리타", RJTT: "하네다", RJBB: "간사이"
+  };
+
+  function parseAftn(header) {
+    var lines = String(header || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var res = { id: "", priority: "", addressees: [], filing: "", originator: "" };
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var mAddr = /^([A-Z]{2})\s+((?:[A-Z]{8}\s*)+)$/.exec(line);
+      if (mAddr && !res.priority) {
+        res.priority = mAddr[1];
+        res.addressees = mAddr[2].trim().split(/\s+/);
+        continue;
+      }
+      var mOrigin = /^(\d{6})\s+([A-Z]{8})$/.exec(line);
+      if (mOrigin && !res.originator) {
+        res.filing = mOrigin[1];
+        res.originator = mOrigin[2];
+        continue;
+      }
+      if (!res.id && /^[A-Z]{3}\d{3,5}$/.test(line)) res.id = line;
+    }
+    return res;
+  }
+
+  function decodeAftnAddr(code) {
+    if (!/^[A-Z]{8}$/.test(code || "")) return code || "";
+    var loc = code.slice(0, 4);
+    var org = code.slice(4, 7);
+    var fill = code.slice(7);
+    var where = AFTN_LOC[loc] ? loc + " " + AFTN_LOC[loc] : loc;
+    return code + " (" + where + ", 기관 " + org + ", 구분 " + fill + ")";
+  }
+
+  function decodeFiling(t, dof) {
+    var m = /^(\d{2})(\d{2})(\d{2})$/.exec(t || "");
+    if (!m) return t || "";
+    var day = Number(m[1]);
+    var hh = Number(m[2]);
+    var mi = Number(m[3]);
+    var dateKnown = /^\d{6}$/.test(dof || "");
+    var y = 1970;
+    var mo = 0;
+    if (dateKnown) {
+      y = Number(decodeDof(dof).slice(0, 4));
+      mo = Number(dof.slice(2, 4)) - 1;
+    } else {
+      var now = new Date();
+      y = now.getFullYear();
+      mo = now.getMonth();
+    }
+    var utc = new Date(Date.UTC(y, mo, day, hh, mi));
+    var kst = new Date(utc.getTime() + 9 * 3600 * 1000);
+    function fmt(d, tz) {
+      var mon = dateKnown ? pad2(d.getUTCMonth() + 1) + "월 " : "";
+      return mon + pad2(d.getUTCDate()) + "일 " + pad2(d.getUTCHours()) + ":" + pad2(d.getUTCMinutes()) + " " + tz;
+    }
+    return fmt(utc, "UTC") + " (" + fmt(kst, "KST") + ")";
+  }
+
   function localOf(code, utcHHMM) {
     var tz = TZ[code];
     if (!tz || !/^\d{4}$/.test(utcHHMM || "")) return null;
@@ -381,12 +461,14 @@
     var text = String(input || "").trim();
     if (!text) return null;
     var start = text.search(/\(?\s*FPL-/i);
+    var header = start > 0 ? text.slice(0, start) : "";
     if (start > 0) text = text.slice(start).trim();
     var out = {
       callsign: "", rules: "", flightType: "", type: "", equipment: "",
       adep: "", eobt: "", route: "", ades: "", eet: "", altn: "", other: "", suppl: "",
       mode: ""
     };
+    out.aftn = parseAftn(header);
 
     var paren = /^\(?\s*FPL/i.test(text);
     if (paren) {
@@ -542,6 +624,31 @@
     row("16 도착", (p.ades || "") + (p.eet || "") + (p.altn ? " " + p.altn : ""), arrText);
     row("18 기타", p.other, p.other ? "PBN, DOF, REG, EET, SEL, CODE, RMK 같은 부가 정보" : "");
     row("19 보충", p.suppl, p.suppl ? "연료(E), 탑승인원(P), 구조장비(R), 감시장비(S) 등" : "");
+
+    var dofMatch = /(?:^|\s)DOF\/(\d{6})/.exec(p.other || "");
+    var dofValue = dofMatch ? dofMatch[1] : "";
+    var aftn = p.aftn || {};
+    var aftnRows = [];
+    if (aftn.id) {
+      aftnRows.push('<tr><td class="k">전문 식별자</td><td class="mono">' + esc(aftn.id) + "</td><td>이 전문을 관리하는 전송 식별자</td></tr>");
+    }
+    if (aftn.priority) {
+      aftnRows.push('<tr><td class="k">우선순위</td><td class="mono">' + esc(aftn.priority) + "</td><td>" + esc(AFTN_PRIORITY[aftn.priority] || "알 수 없는 값") + "</td></tr>");
+    }
+    if (aftn.addressees.length) {
+      var addrHtml = aftn.addressees.map(function (a, i) {
+        return (i ? "<br>" : "") + esc(decodeAftnAddr(a));
+      }).join("");
+      aftnRows.push('<tr><td class="k">수신 주소</td><td class="mono">' + esc(aftn.addressees.join(" ")) + "</td><td>" + addrHtml + "</td></tr>");
+    }
+    if (aftn.filing) {
+      aftnRows.push('<tr><td class="k">제출 시각</td><td class="mono">' + esc(aftn.filing) + "</td><td>" + esc(decodeFiling(aftn.filing, dofValue)) + "</td></tr>");
+    }
+    if (aftn.originator) {
+      aftnRows.push('<tr><td class="k">발신 주소</td><td class="mono">' + esc(aftn.originator) + "</td><td>" + esc(decodeAftnAddr(aftn.originator)) + "</td></tr>");
+    }
+    $("aftnTable").querySelector("tbody").innerHTML = aftnRows.join("");
+    $("aftnBlock").hidden = aftnRows.length === 0;
 
     $("fieldTable").querySelector("tbody").innerHTML = rows.join("");
 
