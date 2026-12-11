@@ -90,6 +90,7 @@
   .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; }
   .badge.good { background: var(--good-soft); color: var(--good); }
   .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.bad { background: var(--bad-soft); color: var(--bad); }
   .note { padding: 10px 14px; border-radius: 10px; font-size: 13px; }
   .note + .note { margin-top: 8px; }
   .note.good { background: var(--good-soft); color: var(--good); }
@@ -206,6 +207,13 @@
           <thead><tr><th>시각</th><th>구간과 열차</th><th>소요</th><th>운임</th><th>지정석</th></tr></thead>
           <tbody>
             <tr class="sub"><td colspan="5">가기, 삿포로 → 아사히카와</td></tr>
+            <tr>
+              <td class="t">07:30-08:58</td>
+              <td><span class="badge bad">놓침</span> 삿포로 → 아사히카와<small>특급 소야, 1호차 2번 A/B</small></td>
+              <td class="d">1:28</td>
+              <td class="f">3,080</td>
+              <td class="s">2,360</td>
+            </tr>
             <tr>
               <td class="t">08:00-09:25</td>
               <td><span class="badge good">탑승</span> 삿포로 → 아사히카와<small>특급 라일락 5호, 패스로 탑승, 빈 지정석</small></td>
